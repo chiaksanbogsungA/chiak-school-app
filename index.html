@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d18" />
+    <title>오늘의 학습 · 치악학교</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #080d18;
+        color: #edf3ff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --muted: #8996ad;
+        --line: #202c40;
+        --surface: #101827;
+        --blue: #5d8dff;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px;
+        background:
+          radial-gradient(ellipse at 50% -20%, #14284b 0, transparent 55%),
+          #080d18;
+      }
+
+      main { width: min(100%, 560px); margin: 0 auto; }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #8eabed;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      h1 { margin: 0; font-size: clamp(28px, 7vw, 36px); letter-spacing: -0.04em; }
+
+      .date { margin: 10px 0 28px; color: var(--muted); font-size: 14px; }
+
+      .panel {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        box-shadow: 0 20px 60px #0004;
+      }
+
+      .summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .summary h2 { margin: 0; font-size: 17px; }
+      .count { color: var(--muted); font-size: 13px; }
+      .count strong { color: #c7d7fa; }
+
+      form { display: flex; gap: 9px; }
+
+      input {
+        min-width: 0;
+        min-height: 48px;
+        flex: 1;
+        padding: 0 14px;
+        border: 1px solid #293750;
+        border-radius: 11px;
+        outline: none;
+        background: #0b1220;
+        color: #edf3ff;
+        font: inherit;
+        font-size: 15px;
+      }
+
+      input::placeholder { color: #75829a; }
+      input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #5d8dff26; }
+
+      button {
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+      }
+
+      .add {
+        min-width: 76px;
+        padding: 0 16px;
+        background: var(--blue);
+        color: #071126;
+      }
+
+      button:focus-visible { outline: 3px solid #a9c2ff; outline-offset: 2px; }
+      button:active { transform: translateY(1px); }
+
+      ul { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+
+      .task {
+        display: flex;
+        min-height: 54px;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px 8px 13px;
+        border: 1px solid #202c40;
+        border-radius: 11px;
+        background: #0c1422;
+      }
+
+      .toggle {
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        min-height: 22px;
+        border: 1px solid #64738d;
+        border-radius: 7px;
+        background: transparent;
+        color: white;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .task-text { flex: 1; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; }
+      .task.done .task-text { color: #78869c; text-decoration: line-through; }
+      .task.done .toggle { border-color: var(--blue); background: var(--blue); color: #071126; }
+
+      .remove {
+        width: 36px;
+        min-height: 36px;
+        color: #9aa8bd;
+        background: transparent;
+        font-size: 19px;
+      }
+
+      .remove:hover { color: #ff9eaa; background: #ff718015; }
+      .empty { padding: 24px 12px 10px; color: var(--muted); font-size: 14px; text-align: center; }
+
+      .notice {
+        min-height: 20px;
+        margin: 12px 2px 0;
+        color: #ffb2b9;
+        font-size: 12px;
+      }
+
+      @media (max-width: 480px) {
+        body { padding: 32px 16px; }
+        .panel { padding: 18px 15px; }
+        .add { min-width: 66px; padding: 0 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">CHI AK SCHOOL · STUDY</p>
+      <h1>오늘의 학습</h1>
+      <p class="date" id="today"></p>
+
+      <section class="panel" aria-labelledby="list-title">
+        <div class="summary">
+          <h2 id="list-title">할 일 목록</h2>
+          <span class="count" id="count" aria-live="polite"></span>
+        </div>
+        <form id="task-form">
+          <input
+            id="task-input"
+            name="task"
+            type="text"
+            maxlength="120"
+            placeholder="예: 수학 문제집 20쪽 풀기"
+            aria-label="새 학습 할 일"
+            autocomplete="off"
+            required
+          />
+          <button class="add" type="submit">추가</button>
+        </form>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <ul id="task-list" aria-label="학습 할 일"></ul>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const storageKey = "chiak-school-study-tasks";
+        const form = document.querySelector("#task-form");
+        const input = document.querySelector("#task-input");
+        const list = document.querySelector("#task-list");
+        const count = document.querySelector("#count");
+        const notice = document.querySelector("#notice");
+        const date = document.querySelector("#today");
+        let tasks = [];
+
+        date.textContent = new Intl.DateTimeFormat("ko-KR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long",
+        }).format(new Date());
+
+        try {
+          const saved = localStorage.getItem(storageKey);
+          const parsed = saved ? JSON.parse(saved) : [];
+          if (Array.isArray(parsed)) {
+            tasks = parsed.filter(
+              (task) =>
+                task &&
+                typeof task.id === "string" &&
+                typeof task.text === "string" &&
+                typeof task.done === "boolean",
+            );
+          }
+        } catch {
+          notice.textContent = "저장된 목록을 불러오지 못했어요. 브라우저 저장 공간을 확인해 주세요.";
+        }
+
+        function save() {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(tasks));
+            notice.textContent = "";
+          } catch {
+            notice.textContent = "브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.";
+          }
+        }
+
+        function render() {
+          list.replaceChildren();
+          const remaining = tasks.filter((task) => !task.done).length;
+          count.innerHTML = `<strong>${remaining}</strong>개 남음 · 전체 ${tasks.length}개`;
+
+          if (tasks.length === 0) {
+            const empty = document.createElement("li");
+            empty.className = "empty";
+            empty.textContent = "아직 할 일이 없어요. 오늘 할 일을 추가해 보세요!";
+            list.append(empty);
+            return;
+          }
+
+          for (const task of tasks) {
+            const item = document.createElement("li");
+            item.className = `task${task.done ? " done" : ""}`;
+
+            const toggle = document.createElement("button");
+            toggle.className = "toggle";
+            toggle.type = "button";
+            toggle.setAttribute("aria-label", task.done ? "완료 취소" : "할 일 완료");
+            toggle.setAttribute("aria-pressed", String(task.done));
+            toggle.textContent = task.done ? "✓" : "";
+            toggle.addEventListener("click", () => {
+              task.done = !task.done;
+              save();
+              render();
+            });
+
+            const text = document.createElement("span");
+            text.className = "task-text";
+            text.textContent = task.text;
+
+            const remove = document.createElement("button");
+            remove.className = "remove";
+            remove.type = "button";
+            remove.setAttribute("aria-label", `${task.text} 삭제`);
+            remove.textContent = "×";
+            remove.addEventListener("click", () => {
+              tasks = tasks.filter((entry) => entry.id !== task.id);
+              save();
+              render();
+            });
+
+            item.append(toggle, text, remove);
+            list.append(item);
+          }
+        }
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const text = input.value.trim();
+          if (!text) {
+            input.focus();
+            return;
+          }
+          tasks.unshift({ id: crypto.randomUUID(), text, done: false });
+          save();
+          render();
+          form.reset();
+          input.focus();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
