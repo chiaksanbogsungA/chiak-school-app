@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080d18" />
-    <title>오늘의 학습 · 치악학교</title>
+    <meta name="description" content="치악고등학교 시간표와 학사 일정을 확인하세요." />
+    <title>치악고등학교 · 오늘의 시간표</title>
     <style>
       :root {
         color-scheme: dark;
@@ -14,286 +15,687 @@
         font-synthesis: none;
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
-        --muted: #8996ad;
-        --line: #202c40;
-        --surface: #101827;
-        --blue: #5d8dff;
+        --muted: #91a0b9;
+        --line: #233148;
+        --surface: #101a2b;
+        --raised: #0c1422;
+        --blue: #78a2ff;
+        --blue-soft: #142748;
+        --green: #6ee7c2;
+        --shadow: #0005;
       }
 
       * { box-sizing: border-box; }
-
       body {
         min-height: 100vh;
         margin: 0;
-        padding: 48px 20px;
-        background:
-          radial-gradient(ellipse at 50% -20%, #14284b 0, transparent 55%),
-          #080d18;
+        padding: 28px 20px 56px;
+        background: radial-gradient(ellipse at 50% -18%, #19315a 0, transparent 53%), #080d18;
+        color: #edf3ff;
+        transition: background-color .2s, color .2s;
+      }
+      body.light {
+        color-scheme: light;
+        background: radial-gradient(ellipse at 50% -18%, #e2edff 0, transparent 55%), #f3f6fb;
+        color: #152238;
+        --muted: #65758e;
+        --line: #dce4ef;
+        --surface: #fff;
+        --raised: #f6f8fc;
+        --blue: #356de0;
+        --blue-soft: #edf3ff;
+        --green: #138b70;
+        --shadow: #1d355212;
       }
 
-      main { width: min(100%, 560px); margin: 0 auto; }
-
-      .eyebrow {
-        margin: 0 0 10px;
-        color: #8eabed;
+      button, input, select { font: inherit; }
+      button { color: inherit; }
+      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid #8bb0ff;
+        outline-offset: 2px;
+      }
+      .shell { width: min(100%, 1080px); margin: 0 auto; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 34px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        place-items: center;
+        border: 1px solid #5d8dff4d;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #244780, #12213b);
+        color: #d9e6ff;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: -.05em;
+      }
+      body.light .brand-mark { background: linear-gradient(145deg, #d9e6ff, #edf3ff); color: #2857a5; }
+      .brand-name { margin: 0; font-size: 14px; font-weight: 750; }
+      .brand-caption { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+      .actions { display: flex; align-items: center; gap: 8px; }
+      .icon-button, .home-link {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: border-color .15s, color .15s, transform .15s;
+      }
+      .icon-button:hover, .home-link:hover { border-color: #5d8dff99; color: var(--blue); }
+      .icon-button:active, .home-link:active { transform: translateY(1px); }
+      .hero { margin-bottom: 25px; }
+      .eyebrow { margin: 0 0 9px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+      h1 { margin: 0; font-size: clamp(27px, 5vw, 38px); letter-spacing: -.055em; }
+      .today { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
+      .class-chip {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        gap: 7px;
+        margin-top: 15px;
+        padding: 0 11px;
+        border: 1px solid #5d8dff4d;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.14em;
       }
-
-      h1 { margin: 0; font-size: clamp(28px, 7vw, 36px); letter-spacing: -0.04em; }
-
-      .date { margin: 10px 0 28px; color: var(--muted); font-size: 14px; }
-
+      .class-chip button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 11px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 18px; align-items: start; }
       .panel {
-        padding: 22px;
+        min-width: 0;
+        padding: 21px;
         border: 1px solid var(--line);
         border-radius: 18px;
-        background: color-mix(in srgb, var(--surface) 94%, transparent);
-        box-shadow: 0 20px 60px #0004;
+        background: color-mix(in srgb, var(--surface) 96%, transparent);
+        box-shadow: 0 18px 48px var(--shadow);
       }
-
-      .summary {
+      .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+      .panel-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.025em; }
+      .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .week-label { flex: 0 0 auto; padding: 6px 9px; border-radius: 8px; background: var(--raised); color: var(--muted); font-size: 11px; }
+      .weekdays { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+      .day-card { min-width: 0; padding: 11px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+      .day-card.today-card { border-color: #5d8dffb3; box-shadow: inset 0 0 0 1px #5d8dff38; }
+      .day-title { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-bottom: 10px; }
+      .day-title strong { font-size: 13px; }
+      .day-title span { color: var(--muted); font-size: 10px; }
+      .period-list { display: grid; gap: 5px; }
+      .period {
         display: flex;
-        align-items: baseline;
+        min-height: 31px;
+        align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 18px;
+        gap: 4px;
+        padding: 4px 6px;
+        border: 1px solid #2937508c;
+        border-radius: 7px;
+        background: var(--surface);
+        font-size: 10px;
       }
-
-      .summary h2 { margin: 0; font-size: 17px; }
-      .count { color: var(--muted); font-size: 13px; }
-      .count strong { color: #c7d7fa; }
-
-      form { display: flex; gap: 9px; }
-
-      input {
-        min-width: 0;
-        min-height: 48px;
-        flex: 1;
-        padding: 0 14px;
-        border: 1px solid #293750;
-        border-radius: 11px;
-        outline: none;
-        background: #0b1220;
-        color: #edf3ff;
-        font: inherit;
-        font-size: 15px;
+      .period b { color: var(--blue); font-size: 10px; white-space: nowrap; }
+      .period time { color: var(--muted); font-size: 9px; white-space: nowrap; }
+      .period.club { border-color: #3a817382; background: color-mix(in srgb, var(--green) 8%, var(--surface)); }
+      .period.club b { color: var(--green); }
+      .lunch {
+        margin: 7px 0;
+        padding: 7px 4px;
+        border-top: 1px dashed var(--line);
+        border-bottom: 1px dashed var(--line);
+        color: var(--muted);
+        font-size: 10px;
+        text-align: center;
       }
+      .club-toggle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .club-toggle input { width: 15px; height: 15px; accent-color: #28b995; }
+      .time-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 
-      input::placeholder { color: #75829a; }
-      input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #5d8dff26; }
-
-      button {
-        min-height: 44px;
+      .calendar-panel { padding: 21px; }
+      .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 17px; }
+      .month-label { display: flex; align-items: baseline; gap: 6px; }
+      .month-label strong { font-size: 21px; letter-spacing: -.04em; }
+      .month-label span { color: var(--muted); font-size: 13px; }
+      .month-actions { display: flex; gap: 6px; }
+      .month-actions button {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--raised);
+        font-size: 17px;
+        cursor: pointer;
+      }
+      .month-actions button:hover { border-color: var(--blue); color: var(--blue); }
+      .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+      .weekday-label { padding: 5px 0 8px; color: var(--muted); font-size: 10px; text-align: center; }
+      .weekday-label:first-child, .calendar-day.sunday { color: #ff8794; }
+      .weekday-label:last-child, .calendar-day.saturday { color: #79a6ff; }
+      .calendar-day {
+        position: relative;
+        display: grid;
+        min-height: 42px;
+        place-items: center;
         border: 0;
         border-radius: 10px;
+        background: transparent;
+        color: inherit;
+        font-size: 12px;
         cursor: pointer;
-        font: inherit;
-        font-weight: 650;
       }
-
-      .add {
-        min-width: 76px;
-        padding: 0 16px;
-        background: var(--blue);
-        color: #071126;
-      }
-
-      button:focus-visible { outline: 3px solid #a9c2ff; outline-offset: 2px; }
-      button:active { transform: translateY(1px); }
-
-      ul { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
-
-      .task {
-        display: flex;
-        min-height: 54px;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 10px 8px 13px;
-        border: 1px solid #202c40;
-        border-radius: 11px;
-        background: #0c1422;
-      }
-
-      .toggle {
-        width: 22px;
-        min-width: 22px;
-        height: 22px;
-        min-height: 22px;
-        border: 1px solid #64738d;
-        border-radius: 7px;
-        background: transparent;
-        color: white;
-        font-size: 14px;
-        line-height: 1;
-      }
-
-      .task-text { flex: 1; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; }
-      .task.done .task-text { color: #78869c; text-decoration: line-through; }
-      .task.done .toggle { border-color: var(--blue); background: var(--blue); color: #071126; }
-
-      .remove {
-        width: 36px;
-        min-height: 36px;
-        color: #9aa8bd;
-        background: transparent;
-        font-size: 19px;
-      }
-
-      .remove:hover { color: #ff9eaa; background: #ff718015; }
-      .empty { padding: 24px 12px 10px; color: var(--muted); font-size: 14px; text-align: center; }
-
-      .notice {
-        min-height: 20px;
-        margin: 12px 2px 0;
-        color: #ffb2b9;
+      .calendar-day:hover { background: var(--blue-soft); }
+      .calendar-day.outside { color: #65728a; opacity: .45; }
+      .calendar-day.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1px #5d8dff8c; color: var(--blue); font-weight: 750; }
+      .calendar-day.today-day:not(.selected) { box-shadow: inset 0 0 0 1px #8295b6; }
+      .event-dot { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+      .calendar-divider { height: 1px; margin: 17px 0 14px; background: var(--line); }
+      .selected-date { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+      .selected-date strong { font-size: 13px; }
+      .selected-date span { color: var(--muted); font-size: 11px; }
+      .event-list { display: grid; gap: 7px; max-height: 134px; overflow-y: auto; }
+      .event-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--raised); font-size: 12px; overflow-wrap: anywhere; }
+      .event-item button { flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); font-size: 17px; cursor: pointer; }
+      .empty-events { margin: 0; padding: 8px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .event-form { display: flex; gap: 7px; margin-top: 10px; }
+      .event-form input, .select-control {
+        min-width: 0;
+        min-height: 40px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--raised);
+        color: inherit;
         font-size: 12px;
       }
-
-      @media (max-width: 480px) {
-        body { padding: 32px 16px; }
-        .panel { padding: 18px 15px; }
-        .add { min-width: 66px; padding: 0 12px; }
+      .event-form input { flex: 1; }
+      .event-form button, .primary {
+        min-height: 40px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--blue);
+        color: #071126;
+        font-size: 12px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      body.light .event-form button, body.light .primary { color: #fff; }
+      .calendar-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+      .calendar-note a { color: var(--blue); text-underline-offset: 2px; }
+      .status { min-height: 18px; margin: 8px 0 0; color: #ff9da8; font-size: 11px; }
+      .overlay {
+        position: fixed;
+        z-index: 5;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: #050912bd;
+        backdrop-filter: blur(7px);
+      }
+      .overlay[hidden] { display: none; }
+      .setup {
+        width: min(100%, 420px);
+        padding: 25px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 25px 90px #0008;
+      }
+      .setup .eyebrow { margin-bottom: 8px; }
+      .setup h2 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+      .setup-copy { margin: 8px 0 19px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .select-label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; }
+      .select-control { width: 100%; min-height: 46px; font-size: 14px; }
+      .setup-buttons { display: flex; gap: 8px; margin-top: 16px; }
+      .setup-buttons .primary { flex: 1; min-height: 46px; }
+      .skip {
+        min-height: 46px;
+        padding: 0 13px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+      @media (max-width: 800px) {
+        .layout { grid-template-columns: 1fr; }
+        .weekdays { gap: 6px; }
+        .day-card { padding: 10px 7px; }
+        .period { display: block; text-align: center; }
+        .period b, .period time { display: block; }
+      }
+      @media (max-width: 560px) {
+        body { padding: 17px 13px 38px; }
+        .topbar { margin-bottom: 27px; }
+        .brand-mark { width: 39px; height: 39px; flex-basis: 39px; border-radius: 12px; }
+        .brand-caption { font-size: 10px; }
+        .actions { gap: 5px; }
+        .icon-button, .home-link { width: 39px; min-height: 39px; padding: 0; font-size: 0; }
+        .icon-button span, .home-link span { font-size: 17px; }
+        .panel, .calendar-panel { padding: 16px 13px; border-radius: 15px; }
+        .weekdays { gap: 4px; }
+        .day-card { padding: 8px 4px; border-radius: 10px; }
+        .day-title { display: grid; justify-content: center; text-align: center; margin-bottom: 7px; }
+        .day-title span { font-size: 9px; }
+        .period-list { gap: 4px; }
+        .period { min-height: 30px; padding: 4px 1px; font-size: 9px; }
+        .period b { font-size: 9px; }
+        .period time { font-size: 8px; }
+        .lunch { padding: 6px 0; font-size: 9px; }
+        .calendar-day { min-height: 40px; }
+      }
+      @media (max-width: 360px) {
+        body { padding-right: 9px; padding-left: 9px; }
+        .brand { gap: 8px; }
+        .brand-name { font-size: 12px; }
+        .day-card { padding-right: 2px; padding-left: 2px; }
+        .period time { font-size: 7px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <p class="eyebrow">CHI AK SCHOOL · STUDY</p>
-      <h1>오늘의 학습</h1>
-      <p class="date" id="today"></p>
-
-      <section class="panel" aria-labelledby="list-title">
-        <div class="summary">
-          <h2 id="list-title">할 일 목록</h2>
-          <span class="count" id="count" aria-live="polite"></span>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">치악</div>
+          <div>
+            <p class="brand-name">치악고등학교</p>
+            <p class="brand-caption">나의 학교 생활 한눈에 보기</p>
+          </div>
         </div>
-        <form id="task-form">
-          <input
-            id="task-input"
-            name="task"
-            type="text"
-            maxlength="120"
-            placeholder="예: 수학 문제집 20쪽 풀기"
-            aria-label="새 학습 할 일"
-            autocomplete="off"
-            required
-          />
-          <button class="add" type="submit">추가</button>
+        <nav class="actions" aria-label="빠른 메뉴">
+          <a class="home-link" href="https://chiak.gwe.hs.kr/main.do" target="_blank" rel="noopener noreferrer" aria-label="치악고등학교 공식 홈페이지 새 창으로 열기"><span aria-hidden="true">↗</span>학교 홈페이지</a>
+          <button class="icon-button" id="theme-button" type="button" aria-label="라이트 모드로 변경"><span aria-hidden="true">☼</span>라이트 모드</button>
+          <button class="icon-button" id="refresh-button" type="button" aria-label="새로고침"><span aria-hidden="true">↻</span>새로고침</button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <p class="eyebrow">CHI AK HIGH SCHOOL</p>
+          <h1 id="page-title">오늘의 시간표</h1>
+          <p class="today" id="today-label"></p>
+          <div class="class-chip" id="class-chip" hidden><span id="class-name"></span><button id="change-class" type="button">학급 변경</button></div>
+        </section>
+
+        <div class="layout">
+          <section class="panel" aria-labelledby="timetable-title">
+            <div class="panel-heading">
+              <div><h2 id="timetable-title">주간 수업 시간</h2><p>수업 시작과 종료 시간을 확인해 보세요.</p></div>
+              <span class="week-label">월–금</span>
+            </div>
+            <div class="weekdays" id="weekdays"></div>
+            <label class="club-toggle"><input id="club-toggle" type="checkbox" /> 이번 주 금요일 동아리 활동</label>
+            <p class="time-note">금요일 동아리를 선택하면 6·7교시에 동아리 활동이 표시됩니다. 수업 과목 정보는 제공되지 않아 교시와 시간만 표시합니다.</p>
+          </section>
+
+          <section class="panel calendar-panel" aria-labelledby="calendar-title">
+            <div class="calendar-head">
+              <div class="month-label"><strong id="month-year"></strong><span id="month-name"></span></div>
+              <div class="month-actions">
+                <button id="previous-month" type="button" aria-label="이전 달">‹</button>
+                <button id="this-month" type="button" aria-label="이번 달">오늘</button>
+                <button id="next-month" type="button" aria-label="다음 달">›</button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calendar" role="grid" aria-label="학사 일정 달력"></div>
+            <div class="calendar-divider"></div>
+            <div class="selected-date"><strong id="selected-date-label"></strong><span>선택한 날짜 일정</span></div>
+            <div class="event-list" id="event-list" aria-live="polite"></div>
+            <form class="event-form" id="event-form">
+              <label class="sr-only" for="event-input">선택한 날짜 일정</label>
+              <input id="event-input" name="event" type="text" maxlength="80" placeholder="일정 메모 추가" autocomplete="off" required />
+              <button type="submit">추가</button>
+            </form>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+            <p class="calendar-note">일정 메모는 이 기기에 저장됩니다. 학교의 공식 학사 일정은 <a href="https://chiak.gwe.hs.kr/main.do" target="_blank" rel="noopener noreferrer">치악고등학교 홈페이지</a>에서 확인해 주세요.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="setup-overlay" hidden>
+      <section class="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <p class="eyebrow">나의 시간표</p>
+        <h2 id="setup-title">학급을 선택해 주세요</h2>
+        <p class="setup-copy">학년과 반을 선택하면 다음 방문부터 나의 학급으로 바로 표시돼요. 지금 선택하지 않아도 시간표는 확인할 수 있습니다.</p>
+        <form id="class-form">
+          <div class="select-row">
+            <label class="select-label" for="grade-select">학년
+              <select class="select-control" id="grade-select" name="grade">
+                <option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+              </select>
+            </label>
+            <label class="select-label" for="class-select">반
+              <select class="select-control" id="class-select" name="class">
+                <option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option><option value="8">8반</option><option value="9">9반</option><option value="10">10반</option>
+              </select>
+            </label>
+          </div>
+          <div class="setup-buttons">
+            <button class="primary" type="submit">선택하고 시간표 보기</button>
+            <button class="skip" id="skip-setup" type="button">나중에 선택</button>
+          </div>
         </form>
-        <p class="notice" id="notice" role="status" aria-live="polite"></p>
-        <ul id="task-list" aria-label="학습 할 일"></ul>
       </section>
-    </main>
+    </div>
 
     <script>
       (() => {
-        const storageKey = "chiak-school-study-tasks";
-        const form = document.querySelector("#task-form");
-        const input = document.querySelector("#task-input");
-        const list = document.querySelector("#task-list");
-        const count = document.querySelector("#count");
-        const notice = document.querySelector("#notice");
-        const date = document.querySelector("#today");
-        let tasks = [];
+        const keys = {
+          class: "chiak-school-class",
+          theme: "chiak-school-theme",
+          club: "chiak-school-friday-club",
+          events: "chiak-school-calendar-events",
+        };
+        const periods = [
+          ["1교시", "08:40", "09:30"],
+          ["2교시", "09:40", "10:30"],
+          ["3교시", "10:40", "11:30"],
+          ["4교시", "11:40", "12:30"],
+          ["5교시", "13:30", "14:20"],
+          ["6교시", "14:30", "15:20"],
+          ["7교시", "15:30", "16:20"],
+        ];
+        const weekdays = ["월", "화", "수", "목", "금"];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        const dateFormatter = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+        const dayFormatter = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric" });
+        const todayLabel = document.querySelector("#today-label");
+        const weekContainer = document.querySelector("#weekdays");
+        const clubToggle = document.querySelector("#club-toggle");
+        const classChip = document.querySelector("#class-chip");
+        const className = document.querySelector("#class-name");
+        const overlay = document.querySelector("#setup-overlay");
+        const status = document.querySelector("#status");
+        const calendar = document.querySelector("#calendar");
+        const eventList = document.querySelector("#event-list");
+        const eventInput = document.querySelector("#event-input");
+        let selectedDate = new Date(today);
+        let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        let events = {};
 
-        date.textContent = new Intl.DateTimeFormat("ko-KR", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          weekday: "long",
-        }).format(new Date());
+        todayLabel.textContent = dateFormatter.format(today);
 
-        try {
-          const saved = localStorage.getItem(storageKey);
-          const parsed = saved ? JSON.parse(saved) : [];
-          if (Array.isArray(parsed)) {
-            tasks = parsed.filter(
-              (task) =>
-                task &&
-                typeof task.id === "string" &&
-                typeof task.text === "string" &&
-                typeof task.done === "boolean",
-            );
-          }
-        } catch {
-          notice.textContent = "저장된 목록을 불러오지 못했어요. 브라우저 저장 공간을 확인해 주세요.";
-        }
-
-        function save() {
+        function readStorage(key, fallback) {
           try {
-            localStorage.setItem(storageKey, JSON.stringify(tasks));
-            notice.textContent = "";
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
           } catch {
-            notice.textContent = "브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.";
+            status.textContent = "브라우저 저장 공간에 접근할 수 없습니다. 저장 기능을 사용할 수 없어요.";
+            return fallback;
           }
         }
 
-        function render() {
-          list.replaceChildren();
-          const remaining = tasks.filter((task) => !task.done).length;
-          count.innerHTML = `<strong>${remaining}</strong>개 남음 · 전체 ${tasks.length}개`;
+        function writeStorage(key, value) {
+          try {
+            localStorage.setItem(key, value);
+            status.textContent = "";
+            return true;
+          } catch {
+            status.textContent = "저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.";
+            return false;
+          }
+        }
 
-          if (tasks.length === 0) {
-            const empty = document.createElement("li");
-            empty.className = "empty";
-            empty.textContent = "아직 할 일이 없어요. 오늘 할 일을 추가해 보세요!";
-            list.append(empty);
+        function setClassChip(value) {
+          if (!value || !/^[1-3]-([1-9]|10)$/.test(value)) {
+            classChip.hidden = true;
             return;
           }
+          className.textContent = `${value.split("-")[0]}학년 ${value.split("-")[1]}반`;
+          classChip.hidden = false;
+        }
 
-          for (const task of tasks) {
-            const item = document.createElement("li");
-            item.className = `task${task.done ? " done" : ""}`;
+        function buildTimetable() {
+          weekContainer.replaceChildren();
+          const monday = new Date(today);
+          const offset = (today.getDay() + 6) % 7;
+          monday.setDate(today.getDate() - offset);
+          const fridayClub = clubToggle.checked;
 
-            const toggle = document.createElement("button");
-            toggle.className = "toggle";
-            toggle.type = "button";
-            toggle.setAttribute("aria-label", task.done ? "완료 취소" : "할 일 완료");
-            toggle.setAttribute("aria-pressed", String(task.done));
-            toggle.textContent = task.done ? "✓" : "";
-            toggle.addEventListener("click", () => {
-              task.done = !task.done;
-              save();
-              render();
+          weekdays.forEach((day, index) => {
+            const date = new Date(monday);
+            date.setDate(monday.getDate() + index);
+            const limit = index === 2 ? 6 : index === 4 ? (fridayClub ? 7 : 5) : 7;
+            const card = document.createElement("article");
+            card.className = `day-card${dateKey(date) === dateKey(today) ? " today-card" : ""}`;
+            const heading = document.createElement("div");
+            heading.className = "day-title";
+            const dayName = document.createElement("strong");
+            dayName.textContent = `${day}요일`;
+            const dateText = document.createElement("span");
+            dateText.textContent = dayFormatter.format(date);
+            heading.append(dayName, dateText);
+            const list = document.createElement("div");
+            list.className = "period-list";
+
+            periods.slice(0, limit).forEach((period, periodIndex) => {
+              if (periodIndex === 4) {
+                const lunch = document.createElement("div");
+                lunch.className = "lunch";
+                lunch.textContent = "점심 12:30–13:30";
+                list.append(lunch);
+              }
+              const row = document.createElement("div");
+              row.className = `period${index === 4 && periodIndex >= 5 ? " club" : ""}`;
+              const label = document.createElement("b");
+              label.textContent = index === 4 && periodIndex >= 5 ? `${period[0]} 동아리` : period[0];
+              const time = document.createElement("time");
+              time.textContent = `${period[1]}–${period[2]}`;
+              row.append(label, time);
+              list.append(row);
             });
+            card.append(heading, list);
+            weekContainer.append(card);
+          });
+        }
 
+        function renderCalendar() {
+          calendar.replaceChildren();
+          const labels = ["일", "월", "화", "수", "목", "금", "토"];
+          labels.forEach((label) => {
+            const element = document.createElement("div");
+            element.className = "weekday-label";
+            element.setAttribute("role", "columnheader");
+            element.textContent = label;
+            calendar.append(element);
+          });
+          const year = visibleMonth.getFullYear();
+          const month = visibleMonth.getMonth();
+          document.querySelector("#month-year").textContent = String(year);
+          document.querySelector("#month-name").textContent = `${month + 1}월`;
+          const first = new Date(year, month, 1);
+          const start = new Date(year, month, 1 - first.getDay());
+
+          for (let index = 0; index < 42; index += 1) {
+            const date = new Date(start);
+            date.setDate(start.getDate() + index);
+            const key = dateKey(date);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "calendar-day";
+            button.setAttribute("role", "gridcell");
+            button.setAttribute("aria-label", `${dateFormatter.format(date)}${events[key]?.length ? `, 일정 ${events[key].length}개` : ""}`);
+            if (date.getMonth() !== month) button.classList.add("outside");
+            if (date.getDay() === 0) button.classList.add("sunday");
+            if (date.getDay() === 6) button.classList.add("saturday");
+            if (key === dateKey(today)) button.classList.add("today-day");
+            if (key === dateKey(selectedDate)) button.classList.add("selected");
+            button.textContent = String(date.getDate());
+            if (events[key]?.length) {
+              const dot = document.createElement("span");
+              dot.className = "event-dot";
+              dot.setAttribute("aria-hidden", "true");
+              button.append(dot);
+            }
+            button.addEventListener("click", () => {
+              selectedDate = date;
+              renderCalendar();
+              renderEvents();
+            });
+            calendar.append(button);
+          }
+        }
+
+        function renderEvents() {
+          const key = dateKey(selectedDate);
+          document.querySelector("#selected-date-label").textContent = dateFormatter.format(selectedDate);
+          eventList.replaceChildren();
+          const entries = events[key] || [];
+          if (entries.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-events";
+            empty.textContent = "등록된 일정이 없어요. 이 날짜에 일정을 추가할 수 있습니다.";
+            eventList.append(empty);
+            return;
+          }
+          entries.forEach((entry) => {
+            const item = document.createElement("div");
+            item.className = "event-item";
             const text = document.createElement("span");
-            text.className = "task-text";
-            text.textContent = task.text;
-
+            text.textContent = entry.text;
             const remove = document.createElement("button");
-            remove.className = "remove";
             remove.type = "button";
-            remove.setAttribute("aria-label", `${task.text} 삭제`);
+            remove.setAttribute("aria-label", `${entry.text} 삭제`);
             remove.textContent = "×";
             remove.addEventListener("click", () => {
-              tasks = tasks.filter((entry) => entry.id !== task.id);
-              save();
-              render();
+              events[key] = events[key].filter((saved) => saved.id !== entry.id);
+              if (events[key].length === 0) delete events[key];
+              if (writeStorage(keys.events, JSON.stringify(events))) {
+                renderCalendar();
+                renderEvents();
+              }
             });
-
-            item.append(toggle, text, remove);
-            list.append(item);
-          }
+            item.append(text, remove);
+            eventList.append(item);
+          });
         }
 
-        form.addEventListener("submit", (event) => {
+        document.querySelector("#previous-month").addEventListener("click", () => {
+          visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+          renderCalendar();
+        });
+        document.querySelector("#next-month").addEventListener("click", () => {
+          visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+          renderCalendar();
+        });
+        document.querySelector("#this-month").addEventListener("click", () => {
+          selectedDate = new Date(today);
+          visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+          renderCalendar();
+          renderEvents();
+        });
+        document.querySelector("#event-form").addEventListener("submit", (event) => {
           event.preventDefault();
-          const text = input.value.trim();
+          const text = eventInput.value.trim();
           if (!text) {
-            input.focus();
+            eventInput.focus();
             return;
           }
-          tasks.unshift({ id: crypto.randomUUID(), text, done: false });
-          save();
-          render();
-          form.reset();
-          input.focus();
+          const key = dateKey(selectedDate);
+          events[key] ||= [];
+          events[key].push({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, text });
+          if (writeStorage(keys.events, JSON.stringify(events))) {
+            eventInput.value = "";
+            renderCalendar();
+            renderEvents();
+          }
+        });
+        document.querySelector("#class-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const grade = document.querySelector("#grade-select").value;
+          const classroom = document.querySelector("#class-select").value;
+          if (writeStorage(keys.class, `${grade}-${classroom}`)) {
+            setClassChip(`${grade}-${classroom}`);
+            overlay.hidden = true;
+          }
+        });
+        document.querySelector("#skip-setup").addEventListener("click", () => { overlay.hidden = true; });
+        document.querySelector("#change-class").addEventListener("click", () => { overlay.hidden = false; });
+        clubToggle.addEventListener("change", () => {
+          writeStorage(keys.club, String(clubToggle.checked));
+          buildTimetable();
+        });
+        document.querySelector("#refresh-button").addEventListener("click", () => window.location.reload());
+        const themeButton = document.querySelector("#theme-button");
+        function applyTheme(theme) {
+          const light = theme === "light";
+          document.body.classList.toggle("light", light);
+          themeButton.setAttribute("aria-label", light ? "다크 모드로 변경" : "라이트 모드로 변경");
+          themeButton.innerHTML = `<span aria-hidden="true">${light ? "☾" : "☼"}</span>${light ? "다크 모드" : "라이트 모드"}`;
+        }
+        themeButton.addEventListener("click", () => {
+          const theme = document.body.classList.contains("light") ? "dark" : "light";
+          applyTheme(theme);
+          writeStorage(keys.theme, theme);
         });
 
-        render();
+        try {
+          const storedEvents = JSON.parse(readStorage(keys.events, "{}"));
+          if (storedEvents && typeof storedEvents === "object" && !Array.isArray(storedEvents)) {
+            events = Object.fromEntries(Object.entries(storedEvents).filter(([key, entries]) =>
+              /^\d{4}-\d{2}-\d{2}$/.test(key) && Array.isArray(entries) &&
+              entries.every((entry) => entry && typeof entry.id === "string" && typeof entry.text === "string"),
+            ));
+          }
+        } catch {
+          events = {};
+          status.textContent = "저장된 일정 메모를 읽지 못했습니다.";
+        }
+        applyTheme(readStorage(keys.theme, "dark"));
+        clubToggle.checked = readStorage(keys.club, "false") === "true";
+        buildTimetable();
+        renderCalendar();
+        renderEvents();
+        const savedClass = readStorage(keys.class, "");
+        setClassChip(savedClass);
+        if (!savedClass) overlay.hidden = false;
       })();
     </script>
   </body>
