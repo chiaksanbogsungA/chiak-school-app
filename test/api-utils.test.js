@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getKstDate, validateReview } = require("../lib/review-utils");
+const { getKstDate } = require("../lib/date-utils");
 const { parseNotices } = require("../lib/notices");
 const noticesHandler = require("../api/notices");
 
@@ -13,18 +13,6 @@ function mockResponse() {
     json(body) { this.body = body; return this; },
   };
 }
-
-test("review validation accepts short clean comments and rejects invalid ratings or profanity", () => {
-  assert.equal(validateReview(5, "오늘 급식 맛있어요!"), null);
-  assert.match(validateReview(0, "좋아요"), /1~5점/);
-  assert.match(validateReview(4, "   "), /1~60자/);
-  assert.match(validateReview(4, "이건 시 발 정말 싫어요"), /욕설/);
-});
-
-test("review validation enforces the 60-character limit", () => {
-  assert.equal(validateReview(3, "가".repeat(60)), null);
-  assert.match(validateReview(3, "가".repeat(61)), /1~60자/);
-});
 
 test("KST date conversion handles UTC midnight correctly", () => {
   assert.equal(getKstDate(new Date("2026-12-24T15:30:00.000Z")), "2026-12-25");

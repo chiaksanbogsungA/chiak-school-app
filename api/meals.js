@@ -1,5 +1,5 @@
 const cheerio = require("cheerio");
-const { getKstDate } = require("../lib/review-utils");
+const { getKstDate } = require("../lib/date-utils");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
