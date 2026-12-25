@@ -259,6 +259,31 @@
       .calendar-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
       .calendar-note a { color: var(--blue); text-underline-offset: 2px; }
       .status { min-height: 18px; margin: 8px 0 0; color: #ff9da8; font-size: 11px; }
+      .update-toast {
+        position: fixed;
+        z-index: 10;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: max(16px, env(safe-area-inset-left));
+        width: fit-content;
+        max-width: min(100% - 32px, 420px);
+        margin: 0 auto;
+        padding: 13px 18px;
+        border: 1px solid #5d8dff80;
+        border-radius: 14px;
+        background: #101a2b;
+        box-shadow: 0 12px 40px #0008;
+        color: #edf3ff;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        animation: update-toast-in .2s ease-out;
+      }
+      .update-toast[hidden] { display: none; }
+      @keyframes update-toast-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
       .overlay {
         position: fixed;
         z-index: 5;
@@ -333,6 +358,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        .update-toast { animation: none; }
       }
     </style>
   </head>
@@ -422,8 +448,15 @@
         </form>
       </section>
     </div>
+    <div class="update-toast" id="update-toast" role="status" aria-live="polite" hidden>✨ 새 버전이 업데이트되었습니다</div>
 
     <script>
+      const appSource = document.documentElement.outerHTML;
+      const appVersion = window.crypto?.subtle
+        ? window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(appSource))
+          .then((digest) => Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""))
+        : Promise.resolve(null);
+
       (() => {
         const keys = {
           class: "chiak-school-class",
@@ -697,6 +730,28 @@
         setClassChip(savedClass);
         if (!savedClass) overlay.hidden = false;
       })();
+
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        const updateToast = document.querySelector("#update-toast");
+        let reloadScheduled = false;
+
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!hadController || reloadScheduled) return;
+          reloadScheduled = true;
+          updateToast.hidden = false;
+          window.setTimeout(() => window.location.reload(), 1500);
+        });
+
+        appVersion
+          .then((version) => {
+            if (!version) return;
+            const workerUrl = new URL("./service-worker.js", window.location.href);
+            workerUrl.searchParams.set("v", version);
+            return navigator.serviceWorker.register(workerUrl, { updateViaCache: "none" });
+          })
+          .catch((error) => console.error("서비스 워커를 등록하지 못했습니다.", error));
+      }
     </script>
   </body>
 </html>
