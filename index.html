@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080d18" />
-    <meta name="description" content="치악고등학교 시간표와 학사 일정을 확인하세요." />
-    <title>치악고등학교 · 오늘의 시간표</title>
+    <meta name="description" content="치악고등학교 시간표, 실시간 교시 카운트다운, 급식과 학교 공지를 확인하세요." />
+    <title>치악고등학교 · 학교생활 한눈에 보기</title>
     <style>
       :root {
         color-scheme: dark;
@@ -184,6 +184,36 @@
       }
       .club-toggle input { width: 15px; height: 15px; accent-color: #28b995; }
       .time-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .feature-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 18px; margin-bottom: 18px; }
+      .countdown-panel { overflow: hidden; }
+      .countdown-main { margin: 7px 0 12px; font-size: clamp(20px, 3vw, 28px); font-weight: 800; letter-spacing: -.04em; }
+      .countdown-detail { min-height: 18px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+      .progress-track { height: 9px; overflow: hidden; border-radius: 99px; background: var(--raised); }
+      .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #477fff, #69a7ff); transition: width .5s linear; }
+      .countdown-caption { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 10px; }
+      .notice-list { display: grid; gap: 7px; }
+      .notice-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); text-decoration: none; color: inherit; }
+      .notice-item:hover { border-color: #5d8dff99; }
+      .notice-title { min-width: 0; overflow: hidden; color: var(--blue); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+      .notice-date { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+      .feed-status { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .meal-menu { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.8; white-space: pre-line; }
+      .share-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid #5d8dff66; border-radius: 10px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 750; cursor: pointer; }
+      .share-button:hover { border-color: var(--blue); }
+      .review-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px; }
+      .review-form { display: grid; gap: 10px; align-content: start; }
+      .rating-label { margin: 0; color: var(--muted); font-size: 12px; }
+      .rating-control { display: flex; gap: 5px; }
+      .rating-star { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--raised); color: #78869e; font-size: 20px; cursor: pointer; }
+      .rating-star[aria-checked="true"] { border-color: #eabf58; color: #ffc84d; }
+      .review-form textarea { width: 100%; min-height: 78px; resize: vertical; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); color: inherit; font: inherit; font-size: 12px; }
+      .review-form .primary { justify-self: start; }
+      .review-list { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; }
+      .review-item { padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--raised); }
+      .review-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: #ffc84d; font-size: 11px; }
+      .review-meta time { color: var(--muted); }
+      .review-text { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+      .review-notice { min-height: 17px; margin: 0; color: var(--muted); font-size: 11px; }
 
       .calendar-panel { padding: 21px; }
       .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 17px; }
@@ -324,6 +354,7 @@
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
       @media (max-width: 800px) {
         .layout { grid-template-columns: 1fr; }
+        .feature-grid, .review-layout { grid-template-columns: 1fr; }
         .weekdays { gap: 6px; }
         .day-card { padding: 10px 7px; }
         .period { display: block; text-align: center; }
@@ -338,6 +369,7 @@
         .icon-button, .home-link { width: 39px; min-height: 39px; padding: 0; font-size: 0; }
         .icon-button span, .home-link span { font-size: 17px; }
         .panel, .calendar-panel { padding: 16px 13px; border-radius: 15px; }
+        .review-layout { gap: 18px; }
         .weekdays { gap: 4px; }
         .day-card { padding: 8px 4px; border-radius: 10px; }
         .day-title { display: grid; justify-content: center; text-align: center; margin-bottom: 7px; }
@@ -387,6 +419,27 @@
           <div class="class-chip" id="class-chip" hidden><span id="class-name"></span><button id="change-class" type="button">학급 변경</button></div>
         </section>
 
+        <div class="feature-grid">
+          <section class="panel countdown-panel" aria-labelledby="countdown-title">
+            <div class="panel-heading">
+              <div><h2 id="countdown-title">실시간 교시 카운트다운</h2><p>한국 시간 기준으로 다음 종소리까지</p></div>
+              <span class="week-label" id="kst-clock"></span>
+            </div>
+            <p class="countdown-main" id="countdown-main" aria-live="polite"></p>
+            <p class="countdown-detail" id="countdown-detail"></p>
+            <div class="progress-track" id="countdown-track" role="progressbar" aria-label="현재 일정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="countdown-progress"></div></div>
+            <div class="countdown-caption"><span id="countdown-start"></span><span id="countdown-end"></span></div>
+          </section>
+
+          <section class="panel" aria-labelledby="notices-title">
+            <div class="panel-heading">
+              <div><h2 id="notices-title">학교 공지</h2><p>치악고등학교 최신 공지사항</p></div>
+              <a class="week-label" href="https://chiak.gwe.hs.kr/boardCnts/list.do?boardID=17326&amp;m=0201&amp;s=chiak" target="_blank" rel="noopener noreferrer">전체 보기 ↗</a>
+            </div>
+            <div class="notice-list" id="notice-list" aria-live="polite"><p class="feed-status">최신 공지를 불러오는 중이에요.</p></div>
+          </section>
+        </div>
+
         <div class="layout">
           <section class="panel" aria-labelledby="timetable-title">
             <div class="panel-heading">
@@ -420,6 +473,36 @@
             <p class="calendar-note">일정 메모는 이 기기에 저장됩니다. 학교의 공식 학사 일정은 <a href="https://chiak.gwe.hs.kr/main.do" target="_blank" rel="noopener noreferrer">치악고등학교 홈페이지</a>에서 확인해 주세요.</p>
           </section>
         </div>
+
+        <section class="panel" aria-labelledby="meal-title" style="margin-top:18px">
+          <div class="panel-heading">
+            <div><h2 id="meal-title">오늘의 급식 · 한줄평</h2><p id="meal-date"></p></div>
+            <a class="week-label" href="https://chiak.gwe.hs.kr/main.do" target="_blank" rel="noopener noreferrer">급식 정보 출처 ↗</a>
+          </div>
+          <p class="meal-menu" id="meal-menu">오늘의 식단을 불러오는 중이에요.</p>
+          <button class="share-button" id="share-meal" type="button">📋 오늘 급식 공유하기</button>
+          <div class="calendar-divider"></div>
+          <div class="review-layout">
+            <form class="review-form" id="review-form">
+              <p class="rating-label">오늘 급식은 어땠나요? <span id="rating-label">별점을 선택해 주세요</span></p>
+              <div class="rating-control" role="radiogroup" aria-label="급식 별점">
+                <button class="rating-star" type="button" role="radio" aria-checked="false" data-rating="1" aria-label="1점">★</button>
+                <button class="rating-star" type="button" role="radio" aria-checked="false" data-rating="2" aria-label="2점">★</button>
+                <button class="rating-star" type="button" role="radio" aria-checked="false" data-rating="3" aria-label="3점">★</button>
+                <button class="rating-star" type="button" role="radio" aria-checked="false" data-rating="4" aria-label="4점">★</button>
+                <button class="rating-star" type="button" role="radio" aria-checked="false" data-rating="5" aria-label="5점">★</button>
+              </div>
+              <label class="sr-only" for="review-input">익명 한줄평 (최대 60자)</label>
+              <textarea id="review-input" maxlength="60" placeholder="급식 한줄평을 남겨 주세요 (최대 60자)" required></textarea>
+              <button class="primary" id="review-submit" type="submit">익명으로 등록</button>
+              <p class="review-notice" id="review-status" role="status" aria-live="polite">욕설·비속어는 등록할 수 없으며, 같은 기기에서는 10분에 한 번 작성할 수 있어요.</p>
+            </form>
+            <div>
+              <div class="panel-heading"><div><h2>오늘의 한줄평</h2><p id="review-summary">아직 등록된 평이 없어요.</p></div><button class="week-label" id="refresh-reviews" type="button">새로고침 ↻</button></div>
+              <div class="review-list" id="review-list" aria-live="polite"><p class="feed-status">한줄평을 불러오는 중이에요.</p></div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -449,6 +532,7 @@
       </section>
     </div>
     <div class="update-toast" id="update-toast" role="status" aria-live="polite" hidden>✨ 새 버전이 업데이트되었습니다</div>
+    <div class="update-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
 
     <script>
       const appSource = document.documentElement.outerHTML;
@@ -494,6 +578,314 @@
         let events = {};
 
         todayLabel.textContent = dateFormatter.format(today);
+
+        const countdownLabels = {
+          main: document.querySelector("#countdown-main"),
+          detail: document.querySelector("#countdown-detail"),
+          progress: document.querySelector("#countdown-progress"),
+          track: document.querySelector("#countdown-track"),
+          start: document.querySelector("#countdown-start"),
+          end: document.querySelector("#countdown-end"),
+          clock: document.querySelector("#kst-clock"),
+        };
+        const kstDateFormatter = new Intl.DateTimeFormat("ko-KR", {
+          timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long",
+        });
+        const kstClockFormatter = new Intl.DateTimeFormat("ko-KR", {
+          timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+        });
+        const kstPartsFormatter = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+        });
+
+        function kstNowParts() {
+          return Object.fromEntries(kstPartsFormatter.formatToParts(new Date())
+            .filter((part) => part.type !== "literal")
+            .map((part) => [part.type, Number(part.value)]));
+        }
+
+        function renderCountdown() {
+          const now = kstNowParts();
+          const day = new Date(Date.UTC(now.year, now.month - 1, now.day)).getUTCDay();
+          const currentMinutes = now.hour * 60 + now.minute + now.second / 60;
+          const todayKey = `${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}`;
+          countdownLabels.clock.textContent = kstClockFormatter.format(new Date());
+
+          const weekdayIndex = (day + 6) % 7;
+          const periodLimit = weekdayIndex === 2 ? 6 : weekdayIndex === 4 ? (clubToggle.checked ? 7 : 5) : 7;
+          const segments = [];
+          if (day >= 1 && day <= 5) {
+            for (let index = 0; index < periodLimit; index += 1) {
+              const [label, begin, finish] = periods[index];
+              const [startHour, startMinute] = begin.split(":").map(Number);
+              const [endHour, endMinute] = finish.split(":").map(Number);
+              const start = startHour * 60 + startMinute;
+              const end = endHour * 60 + endMinute;
+              if (index === 0) segments.push({ kind: "arrival", start: 8 * 60, end: start, label: "등교 시간", next: label });
+              else if (index === 4) segments.push({ kind: "lunch", start: 12 * 60 + 30, end: start, label: "점심시간", next: label });
+              else {
+                const previous = periods[index - 1];
+                const [previousHour, previousMinute] = previous[2].split(":").map(Number);
+                segments.push({ kind: "break", start: previousHour * 60 + previousMinute, end: start, label: "쉬는 시간", next: label });
+              }
+              segments.push({ kind: "class", start, end, label });
+            }
+          }
+
+          const current = segments.find((segment) => currentMinutes >= segment.start && currentMinutes < segment.end);
+          if (current) {
+            const remaining = Math.max(0, Math.ceil((current.end - currentMinutes) * 60));
+            const elapsed = currentMinutes - current.start;
+            const progress = Math.max(0, Math.min(100, elapsed / (current.end - current.start) * 100));
+            countdownLabels.main.textContent = current.kind === "class"
+              ? `${current.label} 수업 중`
+              : current.kind === "lunch" ? "점심시간" : current.kind === "arrival"
+                ? `${current.next} 시작까지` : `${current.label} · ${current.next} 시작까지`;
+            const currentPeriodIndex = current.kind === "class"
+              ? periods.findIndex((period) => period[0] === current.label) : -1;
+            const nextBreak = currentPeriodIndex === periodLimit - 1
+              ? "하교" : currentPeriodIndex === 3 ? "점심시간" : "쉬는 시간";
+            countdownLabels.detail.textContent = current.kind === "class"
+              ? `${nextBreak}까지 ${Math.floor(remaining / 60)}분 ${String(remaining % 60).padStart(2, "0")}초`
+              : `${current.kind === "lunch" ? "수업 재개" : current.kind === "arrival" ? "수업 시작" : "다음 수업"}까지 ${Math.floor(remaining / 60)}분 ${String(remaining % 60).padStart(2, "0")}초`;
+            countdownLabels.start.textContent = `${String(Math.floor(current.start / 60)).padStart(2, "0")}:${String(current.start % 60).padStart(2, "0")}`;
+            countdownLabels.end.textContent = `${String(Math.floor(current.end / 60)).padStart(2, "0")}:${String(current.end % 60).padStart(2, "0")}`;
+            countdownLabels.progress.style.width = `${progress}%`;
+            countdownLabels.track.setAttribute("aria-valuenow", String(Math.round(progress)));
+            return;
+          }
+
+          const nextPeriod = segments.find((segment) => segment.kind === "class" && segment.start > currentMinutes);
+          if (nextPeriod) {
+            const remaining = Math.ceil((nextPeriod.start - currentMinutes) * 60);
+            countdownLabels.main.textContent = `${nextPeriod.label} 시작까지`;
+            countdownLabels.detail.textContent = `${Math.floor(remaining / 60)}분 ${String(remaining % 60).padStart(2, "0")}초 남았어요`;
+            countdownLabels.start.textContent = todayKey;
+            countdownLabels.end.textContent = `${String(Math.floor(nextPeriod.start / 60)).padStart(2, "0")}:${String(nextPeriod.start % 60).padStart(2, "0")}`;
+            countdownLabels.progress.style.width = "0%";
+            countdownLabels.track.setAttribute("aria-valuenow", "0");
+            return;
+          }
+
+          const nextSchoolDay = new Date(Date.UTC(now.year, now.month - 1, now.day + 1));
+          while (nextSchoolDay.getUTCDay() === 0 || nextSchoolDay.getUTCDay() === 6) {
+            nextSchoolDay.setUTCDate(nextSchoolDay.getUTCDate() + 1);
+          }
+          const daysAhead = Math.round((Date.UTC(nextSchoolDay.getUTCFullYear(), nextSchoolDay.getUTCMonth(), nextSchoolDay.getUTCDate()) - Date.UTC(now.year, now.month - 1, now.day)) / 86400000);
+          const nextStart = Date.UTC(nextSchoolDay.getUTCFullYear(), nextSchoolDay.getUTCMonth(), nextSchoolDay.getUTCDate(), 8, 40);
+          const nowEpoch = Date.UTC(now.year, now.month - 1, now.day, now.hour, now.minute, now.second);
+          const secondsToStart = Math.max(0, Math.ceil((nextStart - nowEpoch) / 1000));
+          const remainingDays = Math.floor(secondsToStart / 86400);
+          const remainingHours = Math.floor((secondsToStart % 86400) / 3600);
+          const remainingMinutes = Math.floor((secondsToStart % 3600) / 60);
+          const remainingSeconds = secondsToStart % 60;
+          const nextLabel = kstDateFormatter.format(new Date(nextSchoolDay.getTime() + 12 * 60 * 60 * 1000));
+          countdownLabels.main.textContent = day === 0 || day === 6 ? `다음 등교일 · ${nextLabel}` : "오늘 수업이 끝났어요";
+          countdownLabels.detail.textContent = `다음 등교일 1교시까지 ${remainingDays > 0 ? `${remainingDays}일 ` : ""}${remainingHours}시간 ${remainingMinutes}분 ${String(remainingSeconds).padStart(2, "0")}초`;
+          countdownLabels.start.textContent = "수업 종료";
+          countdownLabels.end.textContent = "다음 등교일 08:40";
+          countdownLabels.progress.style.width = `${Math.max(0, 100 - secondsToStart / (daysAhead * 86400) * 100)}%`;
+          countdownLabels.track.setAttribute("aria-valuenow", String(Math.round(Math.max(0, 100 - secondsToStart / (daysAhead * 86400) * 100))));
+        }
+
+        function showToast(message) {
+          const toast = document.querySelector("#app-toast");
+          toast.textContent = message;
+          toast.hidden = false;
+          window.clearTimeout(showToast.timer);
+          showToast.timer = window.setTimeout(() => { toast.hidden = true; }, 2400);
+        }
+
+        const noticeList = document.querySelector("#notice-list");
+        const noticeBoardUrl = "https://chiak.gwe.hs.kr/boardCnts/list.do?boardID=17326&m=0201&s=chiak";
+        async function loadNotices() {
+          try {
+            const response = await fetch("/api/notices", { headers: { Accept: "application/json" } });
+            if (!response.ok) throw new Error(`공지 요청 실패 (${response.status})`);
+            const { notices } = await response.json();
+            if (!Array.isArray(notices) || notices.length === 0) throw new Error("표시할 공지가 없습니다.");
+            noticeList.replaceChildren();
+            notices.slice(0, 5).forEach((notice) => {
+              const link = document.createElement("a");
+              link.className = "notice-item";
+              link.href = notice.url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              const title = document.createElement("span");
+              title.className = "notice-title";
+              title.textContent = notice.title;
+              const date = document.createElement("time");
+              date.className = "notice-date";
+              date.textContent = notice.date;
+              link.append(title, date);
+              noticeList.append(link);
+            });
+          } catch (error) {
+            console.error("학교 공지를 불러오지 못했습니다.", error);
+            const message = document.createElement("p");
+            message.className = "feed-status";
+            message.textContent = "공지를 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
+            const link = document.createElement("a");
+            link.className = "feed-status";
+            link.href = noticeBoardUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "치악고 공지사항 바로가기 ↗";
+            noticeList.replaceChildren(message, link);
+          }
+        }
+
+        const mealMenu = document.querySelector("#meal-menu");
+        let mealItems = [];
+        async function loadMeal() {
+          const mealDate = document.querySelector("#meal-date");
+          const now = kstNowParts();
+          const date = `${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}`;
+          mealDate.textContent = `${kstDateFormatter.format(new Date(Date.UTC(now.year, now.month - 1, now.day, 12)))} · 중식`;
+          try {
+            const response = await fetch(`/api/meals?date=${date}`, { headers: { Accept: "application/json" } });
+            if (!response.ok) throw new Error(`급식 요청 실패 (${response.status})`);
+            const result = await response.json();
+            mealItems = Array.isArray(result.menu) ? result.menu : [];
+            mealMenu.textContent = mealItems.length ? mealItems.join("\n") : "오늘은 등록된 급식이 없어요.";
+          } catch (error) {
+            console.error("오늘의 급식을 불러오지 못했습니다.", error);
+            mealItems = [];
+            mealMenu.textContent = "식단을 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
+          }
+        }
+
+        document.querySelector("#share-meal").addEventListener("click", async () => {
+          const menu = mealItems.length ? mealItems.map((item) => `• ${item}`).join("\n") : "메뉴는 학교 급식 정보를 확인해 주세요.";
+          const appUrl = `${window.location.origin}${window.location.pathname}`;
+          const text = `[치악고 오늘의 급식]\n${menu}\n\n치악고등학교 앱에서 확인하기\n${appUrl}`;
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              const temporary = document.createElement("textarea");
+              temporary.value = text;
+              temporary.setAttribute("readonly", "");
+              temporary.style.position = "fixed";
+              temporary.style.opacity = "0";
+              document.body.append(temporary);
+              temporary.select();
+              const copied = document.execCommand("copy");
+              temporary.remove();
+              if (!copied) throw new Error("클립보드 복사를 지원하지 않습니다.");
+            }
+            showToast("복사 완료!");
+          } catch (error) {
+            console.error("급식 공유 문구를 복사하지 못했습니다.", error);
+            showToast("복사에 실패했어요. 브라우저 권한을 확인해 주세요.");
+          }
+        });
+
+        const reviewList = document.querySelector("#review-list");
+        const reviewStatus = document.querySelector("#review-status");
+        const reviewSummary = document.querySelector("#review-summary");
+        let selectedRating = 0;
+        document.querySelectorAll(".rating-star").forEach((button) => {
+          button.addEventListener("click", () => {
+            selectedRating = Number(button.dataset.rating);
+            document.querySelectorAll(".rating-star").forEach((star) => {
+              const active = Number(star.dataset.rating) <= selectedRating;
+              star.setAttribute("aria-checked", String(Number(star.dataset.rating) === selectedRating));
+              star.style.color = active ? "#ffc84d" : "";
+            });
+            document.querySelector("#rating-label").textContent = `${selectedRating}점`;
+          });
+        });
+
+        async function loadReviews() {
+          try {
+            const response = await fetch("/api/reviews", { headers: { Accept: "application/json" } });
+            if (!response.ok) throw new Error(`한줄평 요청 실패 (${response.status})`);
+            const result = await response.json();
+            const reviews = Array.isArray(result.reviews) ? result.reviews : [];
+            reviewList.replaceChildren();
+            if (reviews.length === 0) {
+              const empty = document.createElement("p");
+              empty.className = "feed-status";
+              empty.textContent = "아직 등록된 한줄평이 없어요. 첫 평을 남겨 주세요!";
+              reviewList.append(empty);
+            } else {
+              reviews.forEach((review) => {
+                const item = document.createElement("article");
+                item.className = "review-item";
+                const meta = document.createElement("div");
+                meta.className = "review-meta";
+                const stars = document.createElement("span");
+                stars.textContent = `${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}`;
+                const time = document.createElement("time");
+                time.textContent = new Intl.DateTimeFormat("ko-KR", {
+                  timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit",
+                }).format(new Date(review.createdAt));
+                const text = document.createElement("p");
+                text.className = "review-text";
+                text.textContent = review.text;
+                meta.append(stars, time);
+                item.append(meta, text);
+                reviewList.append(item);
+              });
+            }
+            const average = reviews.length
+              ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
+              : 0;
+            reviewSummary.textContent = reviews.length
+              ? `${reviews.length}개 평 · 평균 ${average.toFixed(1)}점`
+              : "아직 등록된 평이 없어요.";
+          } catch (error) {
+            console.error("오늘의 한줄평을 불러오지 못했습니다.", error);
+            reviewList.replaceChildren();
+            const message = document.createElement("p");
+            message.className = "feed-status";
+            message.textContent = "한줄평을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+            reviewList.append(message);
+            reviewSummary.textContent = "연결을 확인해 주세요.";
+          }
+        }
+
+        document.querySelector("#review-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const text = document.querySelector("#review-input").value.trim();
+          if (!selectedRating) {
+            reviewStatus.textContent = "별점을 먼저 선택해 주세요.";
+            return;
+          }
+          if (!text || text.length > 60) {
+            reviewStatus.textContent = "한줄평은 1~60자로 입력해 주세요.";
+            return;
+          }
+          const submit = document.querySelector("#review-submit");
+          submit.disabled = true;
+          reviewStatus.textContent = "등록 중...";
+          try {
+            const response = await fetch("/api/reviews", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ rating: selectedRating, text }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || `등록 실패 (${response.status})`);
+            document.querySelector("#review-input").value = "";
+            selectedRating = 0;
+            document.querySelectorAll(".rating-star").forEach((star) => {
+              star.setAttribute("aria-checked", "false");
+              star.style.color = "";
+            });
+            document.querySelector("#rating-label").textContent = "별점을 선택해 주세요";
+            reviewStatus.textContent = "익명 한줄평을 등록했어요.";
+            await loadReviews();
+          } catch (error) {
+            reviewStatus.textContent = error.message.includes("10분")
+              ? error.message : error.message.includes("욕설") ? error.message : "등록하지 못했어요. 잠시 후 다시 시도해 주세요.";
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        document.querySelector("#refresh-reviews").addEventListener("click", loadReviews);
 
         function readStorage(key, fallback) {
           try {
@@ -694,6 +1086,7 @@
         clubToggle.addEventListener("change", () => {
           writeStorage(keys.club, String(clubToggle.checked));
           buildTimetable();
+          renderCountdown();
         });
         document.querySelector("#refresh-button").addEventListener("click", () => window.location.reload());
         const themeButton = document.querySelector("#theme-button");
@@ -724,6 +1117,22 @@
         applyTheme(readStorage(keys.theme, "dark"));
         clubToggle.checked = readStorage(keys.club, "false") === "true";
         buildTimetable();
+        renderCountdown();
+        window.setInterval(renderCountdown, 1000);
+        loadNotices();
+        loadMeal();
+        loadReviews();
+        window.setInterval(loadReviews, 30000);
+        let dailyPanelDate = "";
+        window.setInterval(() => {
+          const now = kstNowParts();
+          const key = `${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}`;
+          if (key === dailyPanelDate) return;
+          dailyPanelDate = key;
+          todayLabel.textContent = kstDateFormatter.format(new Date(Date.UTC(now.year, now.month - 1, now.day, 12)));
+          loadMeal();
+          loadReviews();
+        }, 1000);
         renderCalendar();
         renderEvents();
         const savedClass = readStorage(keys.class, "");
