@@ -161,6 +161,36 @@
       .period time { color: var(--muted); font-size: 10px; white-space: nowrap; }
       .period.club { border-color: #3a817382; background: color-mix(in srgb, var(--green) 8%, var(--surface)); }
       .period.club b { color: var(--green); }
+      .period.subject-period {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: center;
+        gap: 3px;
+        min-height: 48px;
+      }
+      .period.subject-period b { min-width: 0; }
+      .subject-name {
+        min-width: 0;
+        overflow: hidden;
+        color: inherit;
+        font-size: 12px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .subject-period time { justify-self: start; }
+      .edit-timetable-button {
+        min-height: 34px;
+        padding: 0 10px;
+        border: 1px solid #5d8dff70;
+        border-radius: 9px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .edit-timetable-button:hover { border-color: var(--blue); }
       .lunch {
         margin: 7px 0;
         padding: 9px 4px;
@@ -335,6 +365,71 @@
         font-size: 12px;
         cursor: pointer;
       }
+      .timetable-editor {
+        width: min(100%, 760px);
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 25px 90px #0008;
+      }
+      .editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .editor-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+      .editor-close {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .editor-copy { margin: 7px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .editor-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 12px; }
+      .editor-tab {
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .editor-tab.active { border-color: #5d8dffb3; background: var(--blue-soft); color: var(--blue); }
+      .editor-periods { display: grid; gap: 8px; }
+      .editor-period {
+        display: grid;
+        grid-template-columns: 82px minmax(0, 1fr) 92px;
+        align-items: center;
+        gap: 8px;
+        min-height: 54px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--raised);
+      }
+      .editor-period-label { color: var(--blue); font-size: 12px; font-weight: 800; }
+      .editor-period input {
+        width: 100%;
+        min-height: 38px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: inherit;
+        font-size: 13px;
+      }
+      .editor-period input:focus { border-color: var(--blue); }
+      .editor-period time { color: var(--muted); font-size: 10px; text-align: right; }
+      .editor-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+      .editor-footer button { min-height: 42px; }
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
       @media (max-width: 800px) {
         .layout { grid-template-columns: 1fr; }
@@ -361,6 +456,11 @@
         .calendar-grid { gap: 3px; }
         .calendar-day { min-height: 48px; }
         .event-list { grid-template-columns: 1fr; }
+        .timetable-editor { max-height: calc(100vh - 24px); padding: 16px 13px; border-radius: 15px; }
+        .editor-tabs { gap: 4px; }
+        .editor-tab { min-height: 38px; }
+        .editor-period { grid-template-columns: 54px minmax(0, 1fr); gap: 6px; }
+        .editor-period time { grid-column: 2; text-align: left; }
       }
       @media (max-width: 360px) {
         body { padding-right: 9px; padding-left: 9px; }
@@ -434,11 +534,11 @@
           <section class="panel" aria-labelledby="timetable-title">
             <div class="panel-heading">
               <div><h2 id="timetable-title">주간 수업 시간</h2><p>수업 시작과 종료 시간을 확인해 보세요.</p></div>
-              <span class="week-label">월–금</span>
+              <button class="edit-timetable-button" id="edit-timetable" type="button">시간표 편집</button>
             </div>
             <div class="weekdays" id="weekdays"></div>
             <label class="club-toggle"><input id="club-toggle" type="checkbox" /> 이번 주 금요일 동아리 활동</label>
-            <p class="time-note">금요일 동아리를 선택하면 6·7교시에 동아리 활동이 표시됩니다. 수업 과목 정보는 제공되지 않아 교시와 시간만 표시합니다.</p>
+            <p class="time-note">과목을 추가하거나 수정할 수 있습니다. 금요일 동아리를 선택하면 6·7교시가 동아리 활동으로 표시됩니다.</p>
           </section>
 
           <section class="panel calendar-panel" aria-labelledby="calendar-title">
@@ -470,6 +570,27 @@
           </section>
         </div>
       </main>
+    </div>
+
+    <div class="overlay" id="timetable-overlay" hidden>
+      <section class="timetable-editor" role="dialog" aria-modal="true" aria-labelledby="timetable-editor-title">
+        <div class="editor-heading">
+          <div>
+            <p class="eyebrow">나의 주간 시간표</p>
+            <h2 id="timetable-editor-title">과목 편집</h2>
+          </div>
+          <button class="editor-close" id="close-timetable-editor" type="button" aria-label="닫기">×</button>
+        </div>
+        <p class="editor-copy">요일을 선택하고 1~7교시 과목을 입력해 주세요. 비워 둔 교시는 시간표에 표시되지 않습니다.</p>
+        <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="요일 선택"></div>
+        <form id="timetable-form">
+          <div class="editor-periods" id="editor-periods"></div>
+          <div class="editor-footer">
+            <button class="skip" id="cancel-timetable-edit" type="button">취소</button>
+            <button class="primary" type="submit">저장하기</button>
+          </div>
+        </form>
+      </section>
     </div>
 
     <div class="overlay" id="setup-overlay" hidden>
@@ -513,6 +634,7 @@
           theme: "chiak-school-theme",
           club: "chiak-school-friday-club",
           events: "chiak-school-calendar-events",
+          timetable: "chiak-school-timetable",
         };
         const periods = [
           ["1교시", "08:40", "09:30"],
@@ -542,6 +664,8 @@
         let selectedDate = new Date(today);
         let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         let events = {};
+        let timetable = {};
+        let editingDayIndex = 0;
 
         todayLabel.textContent = dateFormatter.format(today);
 
@@ -807,18 +931,90 @@
                 lunch.textContent = "점심 12:30–13:30";
                 list.append(lunch);
               }
+              const subject = String(timetable[index]?.[periodIndex + 1] || "").trim();
+              const isClub = index === 4 && periodIndex >= 5;
               const row = document.createElement("div");
-              row.className = `period${index === 4 && periodIndex >= 5 ? " club" : ""}`;
+              row.className = `period${isClub ? " club" : ""}${subject && !isClub ? " subject-period" : ""}`;
               const label = document.createElement("b");
-              label.textContent = index === 4 && periodIndex >= 5 ? `${period[0]} 동아리` : period[0];
+              label.textContent = isClub ? `${period[0]} 동아리` : period[0];
               const time = document.createElement("time");
               time.textContent = `${period[1]}–${period[2]}`;
-              row.append(label, time);
+              row.append(label);
+              if (subject && !isClub) {
+                const subjectName = document.createElement("span");
+                subjectName.className = "subject-name";
+                subjectName.textContent = subject;
+                row.append(subjectName);
+              }
+              row.append(time);
               list.append(row);
             });
             card.append(heading, list);
             weekContainer.append(card);
           });
+        }
+
+        function captureEditorDay() {
+          const container = document.querySelector("#editor-periods");
+          if (!container) return;
+          const values = {};
+          container.querySelectorAll("input").forEach((input, index) => {
+            const subject = input.value.trim();
+            if (subject) values[index + 1] = subject;
+          });
+          timetable[editingDayIndex] = values;
+        }
+
+        function renderEditorPeriods() {
+          const tabs = document.querySelector("#editor-tabs");
+          tabs.replaceChildren();
+          weekdays.forEach((day, index) => {
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.className = `editor-tab${editingDayIndex === index ? " active" : ""}`;
+            tab.setAttribute("role", "tab");
+            tab.setAttribute("aria-selected", String(editingDayIndex === index));
+            tab.textContent = `${day}요일`;
+            tab.addEventListener("click", () => {
+              captureEditorDay();
+              editingDayIndex = index;
+              renderEditorPeriods();
+            });
+            tabs.append(tab);
+          });
+
+          const container = document.querySelector("#editor-periods");
+          container.replaceChildren();
+          periods.forEach((period, index) => {
+            const row = document.createElement("div");
+            row.className = "editor-period";
+            const label = document.createElement("span");
+            label.className = "editor-period-label";
+            label.textContent = period[0];
+            const input = document.createElement("input");
+            input.type = "text";
+            input.name = `period-${index + 1}`;
+            input.maxLength = 30;
+            input.autocomplete = "off";
+            input.placeholder = "과목명";
+            input.value = timetable[editingDayIndex]?.[index + 1] || "";
+            input.setAttribute("aria-label", `${weekdays[editingDayIndex]}요일 ${period[0]} 과목`);
+            const time = document.createElement("time");
+            time.textContent = `${period[1]}–${period[2]}`;
+            row.append(label, input, time);
+            container.append(row);
+          });
+        }
+
+        function openTimetableEditor() {
+          const overlayElement = document.querySelector("#timetable-overlay");
+          renderEditorPeriods();
+          overlayElement.hidden = false;
+          window.setTimeout(() => document.querySelector("#editor-periods input")?.focus(), 0);
+        }
+
+        function closeTimetableEditor() {
+          document.querySelector("#timetable-overlay").hidden = true;
         }
 
         function renderCalendar() {
@@ -957,6 +1153,31 @@
         });
         document.querySelector("#skip-setup").addEventListener("click", () => { overlay.hidden = true; });
         document.querySelector("#change-class").addEventListener("click", () => { overlay.hidden = false; });
+        document.querySelector("#edit-timetable").addEventListener("click", openTimetableEditor);
+        document.querySelector("#close-timetable-editor").addEventListener("click", closeTimetableEditor);
+        document.querySelector("#cancel-timetable-edit").addEventListener("click", closeTimetableEditor);
+        document.querySelector("#timetable-overlay").addEventListener("click", (event) => {
+          if (event.target.id === "timetable-overlay") closeTimetableEditor();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !document.querySelector("#timetable-overlay").hidden) {
+            closeTimetableEditor();
+          }
+        });
+        document.querySelector("#timetable-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          captureEditorDay();
+          const cleanTimetable = Object.fromEntries(
+            Object.entries(timetable)
+              .filter(([, periodsForDay]) => periodsForDay && Object.keys(periodsForDay).length > 0),
+          );
+          timetable = cleanTimetable;
+          if (writeStorage(keys.timetable, JSON.stringify(timetable))) {
+            buildTimetable();
+            closeTimetableEditor();
+            showToast("시간표가 저장되었어요.");
+          }
+        });
         clubToggle.addEventListener("change", () => {
           writeStorage(keys.club, String(clubToggle.checked));
           buildTimetable();
@@ -987,6 +1208,22 @@
         } catch {
           events = {};
           status.textContent = "저장된 일정 메모를 읽지 못했습니다.";
+        }
+        try {
+          const storedTimetable = JSON.parse(readStorage(keys.timetable, "{}"));
+          if (storedTimetable && typeof storedTimetable === "object" && !Array.isArray(storedTimetable)) {
+            timetable = Object.fromEntries(Object.entries(storedTimetable).filter(([day, subjects]) =>
+              /^[0-4]$/.test(day) && subjects && typeof subjects === "object" && !Array.isArray(subjects),
+            ).map(([day, subjects]) => [
+              day,
+              Object.fromEntries(Object.entries(subjects).filter(([period, subject]) =>
+                /^[1-7]$/.test(period) && typeof subject === "string",
+              )),
+            ]));
+          }
+        } catch {
+          timetable = {};
+          status.textContent = "저장된 시간표를 읽지 못했습니다.";
         }
         applyTheme(readStorage(keys.theme, "dark"));
         clubToggle.checked = readStorage(keys.club, "false") === "true";
