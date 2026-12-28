@@ -234,11 +234,69 @@
       .meal-plan-summary p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
       .meal-plan-toggle { flex: 0 0 auto; color: var(--blue); font-size: 12px; font-weight: 750; }
       .meal-plan-panel[open] > summary { margin-bottom: 17px; }
+      .meal-plan-controls { margin-bottom: 15px; }
+      .meal-month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .meal-month-label { display: flex; align-items: baseline; gap: 6px; }
+      .meal-month-label strong { font-size: 19px; letter-spacing: -.04em; }
+      .meal-month-label span { color: var(--muted); font-size: 13px; }
+      .meal-controls-actions { display: flex; align-items: center; gap: 8px; }
+      .meal-today-button, .meal-view-toggle button {
+        min-height: 40px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .meal-today-button:hover, .meal-view-toggle button:hover { border-color: var(--blue); color: var(--blue); }
+      .meal-view-toggle { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--raised); }
+      .meal-view-toggle button { min-height: 34px; padding: 0 9px; border-color: transparent; background: transparent; }
+      .meal-view-toggle button[aria-pressed="true"] { border-color: #5d8dff66; background: var(--blue-soft); color: var(--blue); }
+      .meal-date-heading { margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+      .meal-date-shortcuts {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding: 2px 2px 8px;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+      }
+      .meal-date-shortcut {
+        display: grid;
+        min-width: 64px;
+        min-height: 60px;
+        flex: 0 0 auto;
+        align-content: center;
+        justify-items: center;
+        gap: 3px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--raised);
+        color: var(--muted);
+        cursor: pointer;
+        scroll-snap-align: start;
+      }
+      .meal-date-shortcut strong { color: inherit; font-size: 13px; }
+      .meal-date-shortcut span { font-size: 10px; }
+      .meal-date-shortcut.has-meal strong { color: var(--blue); }
+      .meal-date-shortcut.is-weekend { border-style: dashed; }
+      .meal-date-shortcut[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+      .meal-date-status { margin: 5px 0 13px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .meal-date-status[hidden] { display: none; }
       .meal-plan-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .meal-plan-list.list-view { grid-template-columns: 1fr; }
       .meal-day { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
-      .meal-day h3 { margin: 0 0 9px; font-size: 13px; }
-      .meal-day ul { display: grid; gap: 5px; margin: 0; padding-left: 17px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-      .meal-nutrition { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
+      .meal-day.selected-meal-day { border-color: #5d8dffb3; box-shadow: inset 0 0 0 1px #5d8dff38; }
+      .meal-day h3 { margin: 0 0 11px; font-size: 15px; line-height: 1.45; }
+      .meal-day ul { display: grid; gap: 6px; margin: 0; padding-left: 19px; color: var(--muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+      .meal-nutrition-details { margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .meal-nutrition-details summary { width: fit-content; color: var(--blue); font-weight: 700; cursor: pointer; }
+      .meal-nutrition { margin: 7px 0 0; overflow-wrap: anywhere; }
       .allergen-info { margin-top: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
       .allergen-info summary { color: var(--blue); font-weight: 700; cursor: pointer; }
       .allergen-info p { margin: 8px 0 0; }
@@ -452,6 +510,7 @@
         .feature-grid { grid-template-columns: 1fr; }
         .weekdays { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: 7px; scroll-snap-type: x mandatory; }
         .day-card { scroll-snap-align: start; }
+        .meal-plan-list.grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 560px) {
         body { padding: 17px 13px 38px; }
@@ -462,8 +521,17 @@
         .icon-button, .home-link { width: 39px; min-height: 39px; padding: 0; font-size: 0; }
         .icon-button span, .home-link span { font-size: 17px; }
         .panel, .calendar-panel { padding: 16px 13px; border-radius: 15px; }
-        .meal-plan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .meal-plan-list { gap: 8px; }
+        .meal-plan-list.grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
         .meal-day { padding: 10px; }
+        .meal-date-shortcut { min-width: 66px; min-height: 58px; }
+        .meal-month-label strong { font-size: 17px; }
+        .meal-month-head { align-items: flex-start; }
+        .meal-controls-actions { gap: 5px; }
+        .meal-today-button { min-height: 40px; padding: 0 9px; }
+        .meal-view-toggle { margin-top: 9px; width: fit-content; }
+        .meal-plan-panel > summary { align-items: flex-start; }
+        .meal-plan-toggle { margin-top: 2px; }
         .weekdays { gap: 8px; }
         .day-card { padding: 12px 10px; border-radius: 10px; }
         .period-list { gap: 4px; }
@@ -484,9 +552,11 @@
         body { padding-right: 9px; padding-left: 9px; }
         .brand { gap: 8px; }
         .brand-name { font-size: 12px; }
+        .meal-month-head { flex-direction: column; }
+        .meal-controls-actions { width: 100%; justify-content: space-between; }
         .day-card { padding-right: 2px; padding-left: 2px; }
         .day-title span { font-size: 10px; }
-        .meal-plan-list { grid-template-columns: 1fr; }
+        .meal-plan-list.grid-view { grid-template-columns: 1fr; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -549,18 +619,37 @@
           <button class="share-button" id="share-meal" type="button">📋 오늘 급식 공유하기</button>
         </section>
 
-        <details class="panel meal-plan-panel">
+        <details class="panel meal-plan-panel" id="meal-plan-panel" open>
           <summary>
-            <div class="meal-plan-summary"><h2>2026년 12월 급식표</h2><p>첨부된 식단계획표의 메뉴와 영양 정보를 확인하세요.</p></div>
-            <span class="meal-plan-toggle">식단표 보기</span>
+            <div class="meal-plan-summary"><h2 id="meal-plan-title">2026년 12월 급식표</h2><p>날짜를 선택해 메뉴를 확인하세요. 메뉴가 긴 경우에도 잘리지 않도록 표시합니다.</p></div>
+            <span class="meal-plan-toggle">접기</span>
           </summary>
-          <div class="meal-plan-list" id="meal-plan-list" aria-live="polite"><p class="feed-status">12월 식단표를 불러오는 중이에요.</p></div>
+          <div class="meal-plan-controls">
+            <div class="meal-month-head">
+              <div class="meal-month-label"><strong id="meal-month-year">2026</strong><span id="meal-month-name">12월</span></div>
+              <div class="meal-controls-actions">
+                <div class="month-actions">
+                  <button id="meal-previous-month" type="button" aria-label="급식표 이전 달">‹</button>
+                  <button id="meal-next-month" type="button" aria-label="급식표 다음 달">›</button>
+                </div>
+                <button class="meal-today-button" id="meal-this-month" type="button">오늘</button>
+              </div>
+            </div>
+            <div class="meal-view-toggle" role="group" aria-label="급식표 보기 방식">
+              <button id="meal-list-view" type="button" aria-pressed="true">목록 보기</button>
+              <button id="meal-grid-view" type="button" aria-pressed="false">카드 보기</button>
+            </div>
+          </div>
+          <p class="meal-date-heading" id="meal-date-heading">날짜 바로가기</p>
+          <div class="meal-date-shortcuts" id="meal-date-shortcuts" role="group" aria-labelledby="meal-date-heading"></div>
+          <p class="meal-date-status" id="meal-date-status" role="status" aria-live="polite" hidden></p>
+          <div class="meal-plan-list list-view" id="meal-plan-list" aria-live="polite"><p class="feed-status">12월 식단표를 불러오는 중이에요.</p></div>
           <details class="allergen-info">
             <summary>알레르기 유발 식품 번호 안내</summary>
             <p>1 난류, 2 우유, 3 메밀, 4 땅콩, 5 대두, 6 밀, 7 고등어, 8 게, 9 새우, 10 돼지고기, 11 복숭아, 12 토마토, 13 아황산류, 14 호두, 15 닭고기, 16 쇠고기, 17 오징어, 18 조개류(굴·전복·홍합 포함), 19 잣</p>
             <p>해당 식품이나 표기되지 않은 식품에 알레르기 증상이 있는 학생은 급식 시 각별히 주의해 주세요.</p>
           </details>
-          <p class="meal-plan-note">식품 수급·학교 사정·예산에 따라 식단이 변경될 수 있습니다. PDF에서 식단이 확인된 날짜만 표시했습니다.</p>
+          <p class="meal-plan-note">식품 수급·학교 사정·예산에 따라 식단이 변경될 수 있습니다. 자료에 표시된 날짜만 메뉴를 제공하며, ‘정보 미등록’은 급식이 없다는 뜻이 아닙니다. 알레르기 번호는 메뉴명 옆 괄호에서 확인할 수 있습니다.</p>
         </details>
 
         <div class="layout">
@@ -861,29 +950,165 @@
         const mealMenu = document.querySelector("#meal-menu");
         let mealItems = [];
         let mealPlanByDate = new Map();
-        function renderMealPlan(entries) {
-          const mealPlanList = document.querySelector("#meal-plan-list");
+        const mealPlanPanel = document.querySelector("#meal-plan-panel");
+        const mealPlanList = document.querySelector("#meal-plan-list");
+        const mealDateShortcuts = document.querySelector("#meal-date-shortcuts");
+        const mealDateStatus = document.querySelector("#meal-date-status");
+        const mealWeekdays = ["일", "월", "화", "수", "목", "금", "토"];
+        const initialMealDate = kstNowParts();
+        let mealVisibleMonth = new Date(initialMealDate.year, initialMealDate.month - 1, 1);
+        let mealSelectedDate = new Date(initialMealDate.year, initialMealDate.month - 1, initialMealDate.day);
+        let mealPlanView = window.matchMedia("(max-width: 700px)").matches ? "list" : "grid";
+
+        function renderMealShortcuts() {
+          mealDateShortcuts.replaceChildren();
+          const year = mealVisibleMonth.getFullYear();
+          const month = mealVisibleMonth.getMonth();
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          for (let day = 1; day <= daysInMonth; day += 1) {
+            const date = new Date(year, month, day);
+            const key = dateKey(date);
+            const hasMeal = mealPlanByDate.has(key);
+            const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `meal-date-shortcut${hasMeal ? " has-meal" : ""}${isWeekend ? " is-weekend" : ""}`;
+            button.dataset.mealShortcut = key;
+            button.setAttribute("aria-pressed", String(key === dateKey(mealSelectedDate)));
+            button.setAttribute("aria-label", `${dateFormatter.format(date)}, ${hasMeal ? "급식 정보 있음" : isWeekend ? "주말, 식단 정보 미등록" : "식단 정보 미등록"}`);
+            const dayNumber = document.createElement("strong");
+            dayNumber.textContent = String(day);
+            const state = document.createElement("span");
+            state.textContent = hasMeal ? "급식 있음" : isWeekend ? "주말" : "미등록";
+            button.append(dayNumber, state);
+            button.addEventListener("click", () => {
+              mealSelectedDate = date;
+              mealDateShortcuts.querySelectorAll(".meal-date-shortcut").forEach((shortcut) => {
+                shortcut.setAttribute("aria-pressed", String(shortcut.dataset.mealShortcut === key));
+              });
+              renderMealSelection(true);
+            });
+            mealDateShortcuts.append(button);
+          }
+          const selectedShortcut = mealDateShortcuts.querySelector('[aria-pressed="true"]');
+          if (selectedShortcut) {
+            const shortcutRect = selectedShortcut.getBoundingClientRect();
+            const shortcutsRect = mealDateShortcuts.getBoundingClientRect();
+            mealDateShortcuts.scrollLeft += shortcutRect.left - shortcutsRect.left -
+              (shortcutsRect.width - shortcutRect.width) / 2;
+          }
+        }
+
+        function renderMealSelection(scrollToSelection = false) {
+          const key = dateKey(mealSelectedDate);
+          const meal = mealPlanByDate.get(key);
+          mealPlanList.querySelectorAll(".meal-day").forEach((card) => {
+            card.classList.toggle("selected-meal-day", card.dataset.mealDate === key);
+          });
+          if (meal) {
+            mealDateStatus.hidden = true;
+            if (scrollToSelection) {
+              document.querySelector(`[data-meal-date="${key}"]`)?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                block: "center",
+              });
+            }
+            return;
+          }
+          const isWeekend = mealSelectedDate.getDay() === 0 || mealSelectedDate.getDay() === 6;
+          mealDateStatus.textContent = `${dateFormatter.format(mealSelectedDate)} ${isWeekend ? "주말이며 " : ""}식단 정보가 등록되지 않았어요. 급식이 없는 날로 확정된 것은 아닙니다.`;
+          mealDateStatus.hidden = false;
+          if (scrollToSelection) {
+            mealDateStatus.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+              block: "center",
+            });
+          }
+        }
+
+        function renderMealPlan() {
+          const year = mealVisibleMonth.getFullYear();
+          const month = mealVisibleMonth.getMonth();
+          const monthKey = `${year}-${String(month + 1).padStart(2, "0")}-`;
+          const monthName = `${month + 1}월`;
+          document.querySelector("#meal-plan-title").textContent = `${year}년 ${monthName} 급식표`;
+          document.querySelector("#meal-month-year").textContent = String(year);
+          document.querySelector("#meal-month-name").textContent = monthName;
           mealPlanList.replaceChildren();
+          const entries = [...mealPlanByDate.values()]
+            .filter((entry) => entry.date.startsWith(monthKey))
+            .sort((first, second) => first.date.localeCompare(second.date));
+          if (!entries.length) {
+            const empty = document.createElement("p");
+            empty.className = "feed-status";
+            empty.textContent = `${year}년 ${monthName} 식단표 정보가 아직 제공되지 않았어요.`;
+            mealPlanList.append(empty);
+          }
           entries.forEach((entry) => {
             const card = document.createElement("article");
             card.className = "meal-day";
+            card.id = `meal-date-${entry.date}`;
+            card.dataset.mealDate = entry.date;
             const heading = document.createElement("h3");
             const [year, month, day] = entry.date.split("-").map(Number);
-            const date = new Date(Date.UTC(year, month - 1, day, 12));
-            heading.textContent = `${kstDateFormatter.format(date)} 급식`;
+            const date = new Date(year, month - 1, day, 12);
+            heading.textContent = `${month}월 ${day}일 ${mealWeekdays[date.getDay()]}요일 급식`;
             const items = document.createElement("ul");
             entry.items.forEach((item) => {
               const listItem = document.createElement("li");
               listItem.textContent = item;
               items.append(listItem);
             });
+            const nutritionDetails = document.createElement("details");
+            nutritionDetails.className = "meal-nutrition-details";
+            const nutritionSummary = document.createElement("summary");
+            nutritionSummary.textContent = "영양 정보 보기";
             const nutrition = document.createElement("p");
             nutrition.className = "meal-nutrition";
             nutrition.textContent = `에너지 ${entry.nutrition.energy}kcal · 단백질 ${entry.nutrition.protein}g · 칼슘 ${entry.nutrition.calcium}mg · 철 ${entry.nutrition.iron}mg`;
-            card.append(heading, items, nutrition);
+            nutritionDetails.append(nutritionSummary, nutrition);
+            card.append(heading, items, nutritionDetails);
             mealPlanList.append(card);
           });
+          renderMealShortcuts();
+          renderMealSelection();
         }
+
+        function setMealPlanView(view) {
+          mealPlanView = view;
+          mealPlanList.classList.toggle("list-view", view === "list");
+          mealPlanList.classList.toggle("grid-view", view === "grid");
+          document.querySelector("#meal-list-view").setAttribute("aria-pressed", String(view === "list"));
+          document.querySelector("#meal-grid-view").setAttribute("aria-pressed", String(view === "grid"));
+        }
+
+        document.querySelector("#meal-list-view").addEventListener("click", () => setMealPlanView("list"));
+        document.querySelector("#meal-grid-view").addEventListener("click", () => setMealPlanView("grid"));
+        mealPlanPanel.addEventListener("toggle", () => {
+          document.querySelector(".meal-plan-toggle").textContent = mealPlanPanel.open ? "접기" : "식단표 보기";
+        });
+        function changeMealMonth(offset) {
+          mealVisibleMonth = new Date(mealVisibleMonth.getFullYear(), mealVisibleMonth.getMonth() + offset, 1);
+          mealSelectedDate = new Date(mealVisibleMonth);
+          renderMealPlan();
+          mealPlanPanel.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+        document.querySelector("#meal-previous-month").addEventListener("click", () => changeMealMonth(-1));
+        document.querySelector("#meal-next-month").addEventListener("click", () => changeMealMonth(1));
+        document.querySelector("#meal-this-month").addEventListener("click", () => {
+          const now = kstNowParts();
+          mealVisibleMonth = new Date(now.year, now.month - 1, 1);
+          mealSelectedDate = new Date(now.year, now.month - 1, now.day);
+          renderMealPlan();
+          mealPlanPanel.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start",
+          });
+        });
+        setMealPlanView(mealPlanView);
 
         const mealPlanReady = fetch("/data/2026-12-meals.json", { headers: { Accept: "application/json" } })
           .then((response) => {
@@ -895,15 +1120,17 @@
               !entry || typeof entry.date !== "string" || !Array.isArray(entry.items) || !entry.nutrition,
             )) throw new Error("12월 급식표 형식이 올바르지 않습니다.");
             mealPlanByDate = new Map(entries.map((entry) => [entry.date, entry]));
-            renderMealPlan(entries);
+            renderMealPlan();
           })
           .catch((error) => {
             console.error("12월 급식표를 불러오지 못했습니다.", error);
-            const mealPlanList = document.querySelector("#meal-plan-list");
             const message = document.createElement("p");
             message.className = "feed-status";
             message.textContent = "12월 식단표를 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
             mealPlanList.replaceChildren(message);
+            mealDateShortcuts.replaceChildren();
+            mealDateStatus.textContent = "급식표를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.";
+            mealDateStatus.hidden = false;
           });
 
         async function loadMeal() {
