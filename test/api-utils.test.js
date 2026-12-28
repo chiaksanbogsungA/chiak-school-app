@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const mealPlan = require("../data/2026-12-meals.json");
 const { getKstDate } = require("../lib/date-utils");
 const { parseNotices } = require("../lib/notices");
 const noticesHandler = require("../api/notices");
@@ -13,6 +14,24 @@ function mockResponse() {
     json(body) { this.body = body; return this; },
   };
 }
+
+test("December meal plan preserves published dates, menus, and nutrition values", () => {
+  assert.equal(mealPlan.length, 18);
+  const dates = new Set();
+  for (const entry of mealPlan) {
+    assert.match(entry.date, /^2026-12-\d{2}$/);
+    assert.equal(dates.has(entry.date), false);
+    dates.add(entry.date);
+    const day = Number(entry.date.slice(-2));
+    assert.equal(new Date(Date.UTC(2026, 11, day)).getUTCDay() >= 1 &&
+      new Date(Date.UTC(2026, 11, day)).getUTCDay() <= 5, true);
+    assert.ok(entry.items.length > 0);
+    assert.deepEqual(Object.keys(entry.nutrition), ["energy", "protein", "calcium", "iron"]);
+    for (const value of Object.values(entry.nutrition)) assert.match(value, /^\d+\.\d{2}$/);
+  }
+  assert.equal(dates.has("2026-12-25"), false);
+  assert.ok(mealPlan.find((entry) => entry.date === "2026-12-28").items.includes("친환경쌀밥"));
+});
 
 test("KST date conversion handles UTC midnight correctly", () => {
   assert.equal(getKstDate(new Date("2026-12-24T15:30:00.000Z")), "2026-12-25");

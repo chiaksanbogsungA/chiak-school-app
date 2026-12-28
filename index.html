@@ -227,6 +227,22 @@
       .meal-menu { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.8; white-space: pre-line; }
       .share-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid #5d8dff66; border-radius: 10px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 750; cursor: pointer; }
       .share-button:hover { border-color: var(--blue); }
+      .meal-plan-panel { margin-bottom: 18px; }
+      .meal-plan-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+      .meal-plan-panel > summary::-webkit-details-marker { display: none; }
+      .meal-plan-summary h2 { margin: 0; font-size: 17px; }
+      .meal-plan-summary p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .meal-plan-toggle { flex: 0 0 auto; color: var(--blue); font-size: 12px; font-weight: 750; }
+      .meal-plan-panel[open] > summary { margin-bottom: 17px; }
+      .meal-plan-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .meal-day { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+      .meal-day h3 { margin: 0 0 9px; font-size: 13px; }
+      .meal-day ul { display: grid; gap: 5px; margin: 0; padding-left: 17px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .meal-nutrition { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
+      .allergen-info { margin-top: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+      .allergen-info summary { color: var(--blue); font-weight: 700; cursor: pointer; }
+      .allergen-info p { margin: 8px 0 0; }
+      .meal-plan-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
       .calendar-panel { padding: 21px; }
       .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 17px; }
       .month-label { display: flex; align-items: baseline; gap: 6px; }
@@ -446,6 +462,8 @@
         .icon-button, .home-link { width: 39px; min-height: 39px; padding: 0; font-size: 0; }
         .icon-button span, .home-link span { font-size: 17px; }
         .panel, .calendar-panel { padding: 16px 13px; border-radius: 15px; }
+        .meal-plan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .meal-day { padding: 10px; }
         .weekdays { gap: 8px; }
         .day-card { padding: 12px 10px; border-radius: 10px; }
         .period-list { gap: 4px; }
@@ -468,6 +486,7 @@
         .brand-name { font-size: 12px; }
         .day-card { padding-right: 2px; padding-left: 2px; }
         .day-title span { font-size: 10px; }
+        .meal-plan-list { grid-template-columns: 1fr; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -529,6 +548,20 @@
           <p class="meal-menu" id="meal-menu">오늘의 식단을 불러오는 중이에요.</p>
           <button class="share-button" id="share-meal" type="button">📋 오늘 급식 공유하기</button>
         </section>
+
+        <details class="panel meal-plan-panel">
+          <summary>
+            <div class="meal-plan-summary"><h2>2026년 12월 급식표</h2><p>첨부된 식단계획표의 메뉴와 영양 정보를 확인하세요.</p></div>
+            <span class="meal-plan-toggle">식단표 보기</span>
+          </summary>
+          <div class="meal-plan-list" id="meal-plan-list" aria-live="polite"><p class="feed-status">12월 식단표를 불러오는 중이에요.</p></div>
+          <details class="allergen-info">
+            <summary>알레르기 유발 식품 번호 안내</summary>
+            <p>1 난류, 2 우유, 3 메밀, 4 땅콩, 5 대두, 6 밀, 7 고등어, 8 게, 9 새우, 10 돼지고기, 11 복숭아, 12 토마토, 13 아황산류, 14 호두, 15 닭고기, 16 쇠고기, 17 오징어, 18 조개류(굴·전복·홍합 포함), 19 잣</p>
+            <p>해당 식품이나 표기되지 않은 식품에 알레르기 증상이 있는 학생은 급식 시 각별히 주의해 주세요.</p>
+          </details>
+          <p class="meal-plan-note">식품 수급·학교 사정·예산에 따라 식단이 변경될 수 있습니다. PDF에서 식단이 확인된 날짜만 표시했습니다.</p>
+        </details>
 
         <div class="layout">
           <section class="panel" aria-labelledby="timetable-title">
@@ -827,21 +860,82 @@
 
         const mealMenu = document.querySelector("#meal-menu");
         let mealItems = [];
+        let mealPlanByDate = new Map();
+        function renderMealPlan(entries) {
+          const mealPlanList = document.querySelector("#meal-plan-list");
+          mealPlanList.replaceChildren();
+          entries.forEach((entry) => {
+            const card = document.createElement("article");
+            card.className = "meal-day";
+            const heading = document.createElement("h3");
+            const [year, month, day] = entry.date.split("-").map(Number);
+            const date = new Date(Date.UTC(year, month - 1, day, 12));
+            heading.textContent = `${kstDateFormatter.format(date)} 급식`;
+            const items = document.createElement("ul");
+            entry.items.forEach((item) => {
+              const listItem = document.createElement("li");
+              listItem.textContent = item;
+              items.append(listItem);
+            });
+            const nutrition = document.createElement("p");
+            nutrition.className = "meal-nutrition";
+            nutrition.textContent = `에너지 ${entry.nutrition.energy}kcal · 단백질 ${entry.nutrition.protein}g · 칼슘 ${entry.nutrition.calcium}mg · 철 ${entry.nutrition.iron}mg`;
+            card.append(heading, items, nutrition);
+            mealPlanList.append(card);
+          });
+        }
+
+        const mealPlanReady = fetch("/data/2026-12-meals.json", { headers: { Accept: "application/json" } })
+          .then((response) => {
+            if (!response.ok) throw new Error(`12월 급식표 요청 실패 (${response.status})`);
+            return response.json();
+          })
+          .then((entries) => {
+            if (!Array.isArray(entries) || entries.some((entry) =>
+              !entry || typeof entry.date !== "string" || !Array.isArray(entry.items) || !entry.nutrition,
+            )) throw new Error("12월 급식표 형식이 올바르지 않습니다.");
+            mealPlanByDate = new Map(entries.map((entry) => [entry.date, entry]));
+            renderMealPlan(entries);
+          })
+          .catch((error) => {
+            console.error("12월 급식표를 불러오지 못했습니다.", error);
+            const mealPlanList = document.querySelector("#meal-plan-list");
+            const message = document.createElement("p");
+            message.className = "feed-status";
+            message.textContent = "12월 식단표를 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
+            mealPlanList.replaceChildren(message);
+          });
+
         async function loadMeal() {
           const mealDate = document.querySelector("#meal-date");
           const now = kstNowParts();
           const date = `${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}`;
           mealDate.textContent = `${kstDateFormatter.format(new Date(Date.UTC(now.year, now.month - 1, now.day, 12)))} · 중식`;
+          await mealPlanReady;
+          const plannedMeal = mealPlanByDate.get(date);
+          const showPlannedMeal = () => {
+            if (!plannedMeal) return false;
+            mealItems = plannedMeal.items;
+            mealMenu.textContent = mealItems.join("\n");
+            mealDate.textContent += " · 12월 PDF 식단표";
+            return true;
+          };
           try {
             const response = await fetch(`/api/meals?date=${date}`, { headers: { Accept: "application/json" } });
             if (!response.ok) throw new Error(`급식 요청 실패 (${response.status})`);
             const result = await response.json();
             mealItems = Array.isArray(result.menu) ? result.menu : [];
-            mealMenu.textContent = mealItems.length ? mealItems.join("\n") : "오늘은 등록된 급식이 없어요.";
+            if (mealItems.length) {
+              mealMenu.textContent = mealItems.join("\n");
+            } else if (!showPlannedMeal()) {
+              mealMenu.textContent = "오늘은 등록된 급식이 없어요.";
+            }
           } catch (error) {
             console.error("오늘의 급식을 불러오지 못했습니다.", error);
-            mealItems = [];
-            mealMenu.textContent = "식단을 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
+            if (!showPlannedMeal()) {
+              mealItems = [];
+              mealMenu.textContent = "식단을 불러오지 못했어요. 학교 홈페이지에서 확인해 주세요.";
+            }
           }
         }
 
